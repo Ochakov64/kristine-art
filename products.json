@@ -12,6 +12,7 @@
     { "id": "01", "title": "Painting 01", "sold": false },
     { "id": "02", "title": "Painting 02", "sold": false },
     { "id": "03", "title": "Painting 03", "sold": false },
+    { "id": "04", "title": "Painting 04", "sold": false },
     { "id": "05", "title": "Painting 05", "sold": false },
     { "id": "06", "title": "Painting 06", "sold": false },
     { "id": "07", "title": "Painting 07", "sold": false },

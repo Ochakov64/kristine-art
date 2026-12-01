@@ -48,7 +48,7 @@ def color_mask(rgb, hue_min=125):
     # canvas = purple touching the edge, or a big patch; small purple specks inside clothing stay
     H, W = bg.shape
     n, lab, st, _ = cv2.connectedComponentsWithStats(bg.astype(np.uint8), connectivity=8)
-    canvas = np.array([False] + [x == 0 or y == 0 or x + w == W or y + hh == H or a > 0.003 * H * W
+    canvas = np.array([False] + [x == 0 or y == 0 or x + w == W or y + hh == H or a > 0.0005 * H * W
                                  for x, y, w, hh, a in st[1:]])
     fg = (~canvas[lab]).astype(np.uint8)
     fg = cv2.erode(fg, np.ones((3, 3), np.uint8))  # drop the 1px green/purple blend rim
