@@ -40,11 +40,11 @@ def fit_h(im, h):
     return im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
 
 
-def color_mask(rgb):
+def color_mask(rgb, hue_min=125):
     """cut only the pink/purple canvas, keep every green piece. uint8 0..255"""
     hsv = cv2.cvtColor(np.array(rgb), cv2.COLOR_RGB2HSV).astype(int)
     h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-    bg = cv2.medianBlur((((h >= 125) | (h <= 10)) & (s > 60) & (v > 70)).astype(np.uint8) * 255, 5) > 0
+    bg = cv2.medianBlur((((h >= hue_min) | (h <= 10)) & (s > 60) & (v > 35)).astype(np.uint8) * 255, 5) > 0
     # canvas = purple touching the edge, or a big patch; small purple specks inside clothing stay
     H, W = bg.shape
     n, lab, st, _ = cv2.connectedComponentsWithStats(bg.astype(np.uint8), connectivity=8)
@@ -53,29 +53,19 @@ def color_mask(rgb):
     fg = (~canvas[lab]).astype(np.uint8)
     fg = cv2.erode(fg, np.ones((3, 3), np.uint8))  # drop the 1px green/purple blend rim
     n, lab, st, _ = cv2.connectedComponentsWithStats(fg, connectivity=8)
-    fg = np.isin(lab, [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= 150]).astype(np.float32)
+    green = ((h >= 15) & (h <= 105)).astype(np.float32)
+    share = np.bincount(lab.ravel(), weights=green.ravel(), minlength=n) / np.maximum(st[:, cv2.CC_STAT_AREA], 1)
+    # keep the figure + small green pieces (signatures, strands); drop navy dots etc. painted on the canvas
+    keep = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 0.02 * H * W or (st[i, cv2.CC_STAT_AREA] >= 150 and share[i] > 0.5)]
+    fg = np.isin(lab, keep).astype(np.float32)
     return (cv2.GaussianBlur(fg, (0, 0), 0.8) * 255).astype(np.uint8)
 
 
-COLOR_CUT = {"11", "12"}  # u2net drops most of the figure on these
+CUT_HUE = {"06": 112, "07": 112}  # navy/violet strokes and dots on these canvases count as background too
 
 
 def figure_mask(rgb, pid=""):
-    """u2net mask -> biggest blobs, holes filled, smoothed (colour cut for COLOR_CUT). uint8 0..255"""
-    if pid in COLOR_CUT:
-        return color_mask(rgb)
-    m = np.array(remove(rgb, session=SESSION, only_mask=True))
-    b = (m > 128).astype(np.uint8)
-    n, lab, stats, _ = cv2.connectedComponentsWithStats(b, connectivity=8)
-    if n > 1:
-        areas = stats[1:, cv2.CC_STAT_AREA]
-        b = np.isin(lab, [i + 1 for i, a in enumerate(areas) if a > 0.05 * areas.max()]).astype(np.uint8)
-    inv = 1 - b
-    _, lab = cv2.connectedComponents(inv, connectivity=4)
-    edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
-    b[(inv == 1) & ~np.isin(lab, edge)] = 1  # ponytail: fills every enclosed gap; fine for die-cut shapes
-    s = cv2.GaussianBlur(b.astype(np.float32), (0, 0), 3)
-    return (np.clip((s - 0.5) * 4 + 0.5, 0, 1) * 255).astype(np.uint8)
+    return color_mask(rgb, CUT_HUE.get(pid, 125))
 
 
 def with_alpha(rgb, mask):
@@ -175,7 +165,20 @@ def brighten(rgb, gamma=0.72, chroma=1.25):
     return Image.fromarray(cv2.cvtColor(lab.clip(0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB))
 
 
-FIXES = {"12": brighten}  # 12: photographed in low light
+def deglare(rgb, strength=0.85):
+    """tone down light reflecting off glossy paint: bright colourless specks inside big dark areas (hair)"""
+    a = np.array(rgb)
+    hsv = cv2.cvtColor(a, cv2.COLOR_RGB2HSV).astype(np.float32)
+    s, v = hsv[..., 1], hsv[..., 2]
+    medv = cv2.medianBlur(v.astype(np.uint8), 31).astype(np.float32)
+    n, lab, st, _ = cv2.connectedComponentsWithStats((medv < 80).astype(np.uint8), connectivity=8)
+    big = np.isin(lab, [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 0.02 * v.size])  # not the eyes
+    w = np.clip((v - medv - 12) / 30, 0, 1) * np.clip((150 - s) / 60, 0, 1) * big * strength
+    w = cv2.GaussianBlur(cv2.dilate(w, np.ones((3, 3), np.uint8)), (0, 0), 0.8)[..., None]
+    return Image.fromarray((a * (1 - w) + cv2.medianBlur(a, 15) * w).astype(np.uint8))
+
+
+FIXES = {"08": deglare, "12": brighten}  # 08: light glare on the hair · 12: photographed in low light
 
 
 # ---------------------------------------------------------------- per painting
@@ -183,7 +186,7 @@ def build_painting(pid):
     rgb = Image.open(f"{ART}/{pid}.jpg").convert("RGB")
     if pid in FIXES:
         rgb = FIXES[pid](rgb)
-    fit_h(rgb, 1500).save(f"{OUT}/p{pid}.jpg", quality=84, optimize=True, progressive=True)
+    fit_h(rgb, min(1500, rgb.height)).save(f"{OUT}/p{pid}.jpg", quality=84, optimize=True, progressive=True)
     sm = fit_h(rgb, 750)
     sm.save(f"{OUT}/p{pid}-sm.jpg", quality=82, optimize=True, progressive=True)
 
