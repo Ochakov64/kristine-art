@@ -1,0 +1,275 @@
+(async function () {
+  const $ = (s, el = document) => el.querySelector(s);
+  const money = (c) => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0 });
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const C = await (await fetch('products.json')).json();
+  const P = C.paintings;
+  const { describe, problem } = window.Catalog;
+
+  // ---------------------------------------------------------------- cart (kept in this browser only)
+  let cart = {};
+  try { cart = JSON.parse(localStorage.getItem('ks-cart')) || {}; } catch {}
+  for (const k of Object.keys(cart)) if (!describe(C, k) || describe(C, k).sold) delete cart[k];
+  const save = () => { try { localStorage.setItem('ks-cart', JSON.stringify(cart)); } catch {} renderCart(); };
+
+  function add(key, qty = 1) {
+    const d = describe(C, key);
+    if (!d || d.sold) return toast('Sorry, that one has sold.');
+    if (key === 'all-originals') for (const k of Object.keys(cart)) if (k.startsWith('original:')) delete cart[k];
+    if (key.startsWith('original:') && cart['all-originals']) return toast('That painting is already in your cart with the full set.');
+    cart[key] = d.unique ? 1 : Math.min(50, (cart[key] || 0) + qty);
+    save();
+    $('.cart-btn').classList.remove('bump'); void $('.cart-btn').offsetWidth; $('.cart-btn').classList.add('bump');
+    toast(`Added: ${d.name}`, true);
+  }
+
+  function renderCart() {
+    const keys = Object.keys(cart);
+    $('#cart-count').textContent = keys.reduce((n, k) => n + cart[k], 0);
+    $('#cart-total').textContent = money(keys.reduce((n, k) => n + describe(C, k).price * cart[k], 0));
+    $('#checkout').disabled = !keys.length;
+    $('#cart-lines').innerHTML = keys.length ? keys.map((k) => {
+      const d = describe(C, k);
+      return `<li><img src="${d.img}" alt=""><div><p class="name">${d.name}</p>${d.unique ? '' :
+        `<span class="qty"><button type="button" data-step="${k}" data-by="-1" aria-label="One fewer">−</button><output>${cart[k]}</output><button type="button" data-step="${k}" data-by="1" aria-label="One more">+</button></span>`}
+        <button type="button" class="remove" data-remove="${k}">Remove</button></div><span class="line-price">${money(d.price * cart[k])}</span></li>`;
+    }).join('') : '<li class="cart-empty">Your cart is empty.</li>';
+  }
+
+  $('#cart-lines').addEventListener('click', (e) => {
+    const step = e.target.closest('[data-step]'), rm = e.target.closest('[data-remove]');
+    if (step) {
+      const k = step.dataset.step;
+      cart[k] = Math.max(0, Math.min(50, cart[k] + +step.dataset.by));
+      if (!cart[k]) delete cart[k];
+    }
+    if (rm) delete cart[rm.dataset.remove];
+    if (step || rm) { $('#cart-error').hidden = true; save(); }
+  });
+
+  $('#checkout').addEventListener('click', async () => {
+    const btn = $('#checkout'), err = $('#cart-error');
+    const local = problem(C, cart);
+    if (local) { err.textContent = local; err.hidden = false; return; }
+    btn.disabled = true; btn.textContent = 'One moment…'; err.hidden = true;
+    try {
+      const r = await fetch('/.netlify/functions/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cart }) });
+      const out = await r.json().catch(() => ({}));
+      if (out.url) return void (location.href = out.url);
+      err.textContent = out.error || 'Could not start checkout. Please try again.';
+    } catch {
+      err.textContent = 'Could not reach checkout. Please check your connection and try again.';
+    }
+    err.hidden = false; btn.disabled = false; btn.textContent = 'Checkout';
+  });
+
+  // ---------------------------------------------------------------- toast
+  let toastTimer;
+  function toast(msg, withCart) {
+    const t = $('#toast');
+    t.innerHTML = '';
+    t.append(msg);
+    if (withCart) {
+      const b = document.createElement('button');
+      b.textContent = ' · View cart'; b.style.textDecoration = 'underline'; b.style.color = 'inherit';
+      b.onclick = openCart; t.append(b);
+    }
+    t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  // ---------------------------------------------------------------- hero: floating painting stickers
+  const stage = $('#hero-stage');
+  const spots = [[3, 4, -10], [12, 50, 8], [74, 2, 9], [85, 44, -7], [30, 58, -4], [60, 56, 6]];
+  let next = 0;
+  spots.forEach(([x, y, r], i) => {
+    const p = P[i % P.length];
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'float';
+    b.style.cssText = `--x:${x}%;--y:${y}%;--r:${r}deg;--d:${rand(4.2, 6.5).toFixed(2)}s;--delay:${-rand(0, 4).toFixed(2)}s;--depth:${rand(.5, 1.4).toFixed(2)}`;
+    b.innerHTML = `<img src="img/p${p.id}-sticker.webp" alt="">`;
+    b.setAttribute('aria-label', 'Shuffle painting');
+    b.dataset.at = i;
+    if (i === 0) b.insertAdjacentHTML('beforeend', '<span class="click-me">← click me</span>');
+    if (i >= 4) b.classList.add('hide-sm');
+    stage.append(b);
+  });
+  next = spots.length;
+  stage.addEventListener('click', (e) => {
+    const b = e.target.closest('.float');
+    if (!b) return;
+    b.querySelector('.click-me')?.remove();
+    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    setTimeout(() => { b.querySelector('img').src = `img/p${P[next++ % P.length].id}-sticker.webp`; }, 160);
+  });
+  if (!calm) {
+    const hero = $('.hero');
+    hero.addEventListener('pointermove', (e) => {
+      const r = hero.getBoundingClientRect();
+      stage.style.setProperty('--px', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3));
+      stage.style.setProperty('--py', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3));
+    });
+    hero.addEventListener('pointerleave', () => { stage.style.setProperty('--px', 0); stage.style.setProperty('--py', 0); });
+  }
+
+  // ---------------------------------------------------------------- originals: living paintings
+  $('[data-count]').textContent = P.length;
+  $('#grid-originals').innerHTML = P.map((p, i) => `
+    <article class="card${p.sold ? ' is-sold' : ''}" data-reveal style="--delay:${(i % 4) * 0.08}s">
+      <button class="live" type="button" data-open="original:${p.id}" aria-label="View ${p.title}" style="--d:${rand(5, 8).toFixed(2)}s;--delay:${-rand(0, 5).toFixed(2)}s">
+        <img class="bg" src="img/p${p.id}-bg.jpg" alt="" loading="lazy">
+        <span class="fig-wrap"><img class="fig" src="img/p${p.id}-fig.webp" alt="${p.title}, painting by Kristine Stefanija" loading="lazy"></span>
+        ${p.sold ? '<span class="sold-tag">Sold</span>' : ''}
+      </button>
+      <div class="card-row"><h3>${p.title}</h3><span>${p.sold ? 'Sold' : money(C.prices.original)}</span></div>
+      <button class="btn" type="button" data-add="original:${p.id}" ${p.sold ? 'disabled' : ''}>${p.sold ? 'Sold' : 'Add to cart'}</button>
+    </article>`).join('');
+  if (!calm) document.querySelectorAll('.live').forEach((el) => {
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3));
+      el.style.setProperty('--my', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3));
+    });
+    el.addEventListener('pointerleave', () => { el.style.setProperty('--mx', 0); el.style.setProperty('--my', 0); });
+  });
+  const fan = $('#fan');
+  fan.innerHTML = P.map((p, i) => `<img src="img/p${p.id}-sm.jpg" alt="" loading="lazy" style="--i:${i};--mid:${(P.length - 1) / 2}">`).join('');
+  if (P.some((p) => p.sold)) $('[data-add="all-originals"]').disabled = true;
+
+  // ---------------------------------------------------------------- prints
+  $('#grid-prints').innerHTML = P.map((p, i) => `
+    <div class="card print-card-wrap" data-reveal style="--delay:${(i % 4) * 0.09}s">
+      <button class="print-card" type="button" data-open="print:${p.id}" style="--r:${rand(-3, 3).toFixed(1)}deg" aria-label="Choose a print size for ${p.title}">
+        <img src="img/p${p.id}-sm.jpg" alt="${p.title}, print" loading="lazy">
+      </button>
+      <div class="card-row"><h3>${p.title}</h3><span>from ${money(C.prices.printPostcard)}</span></div>
+      <span class="card-sub">Postcard or full size. Tap to choose.</span>
+    </div>`).join('');
+
+  // ---------------------------------------------------------------- stickers
+  $('#grid-stickers').innerHTML = C.stickerSheets.map((s, i) => `
+    <article class="card sticker-card" data-reveal style="--delay:${i * 0.15}s;--r:${[-2, 1.5, -1][i % 3]}deg">
+      <button class="shot" type="button" data-open="sticker:${s.id}" aria-label="View ${s.title}">
+        <img src="img/stickers-${s.id}.jpg" alt="${s.title}: A5 sheet with 4 stickers of the paintings" loading="lazy">
+      </button>
+      <div class="card-row"><h3>${s.title}</h3><span>${money(C.prices.stickerSheet)}</span></div>
+      <button class="btn" type="button" data-add="sticker:${s.id}">Add to cart</button>
+    </article>`).join('');
+
+  // ---------------------------------------------------------------- tattoos: stamped-on cut-outs
+  const stampSpots = [[3, 8, -12], [86, 6, 10], [6, 70, 8], [90, 62, -9], [18, 38, 14], [78, 34, -14]];
+  $('#stamps').innerHTML = stampSpots.map(([x, y, r], i) =>
+    `<img src="img/p${P[i % P.length].id}-cut.webp" alt="" loading="lazy" style="--x:${x}%;--y:${y}%;--r:${r}deg;--delay:${i * 0.12}s">`).join('');
+
+  // ---------------------------------------------------------------- product popup
+  const modal = $('#modal');
+  function gallery(imgs, alt) {
+    return `<div><img class="gallery-main" id="g-main" src="${imgs[0]}" alt="${alt}">${imgs.length > 1 ? `<div class="thumbs">${imgs.map((src, i) =>
+      `<button type="button" data-thumb="${src}" aria-pressed="${i === 0}" aria-label="Picture ${i + 1}"><img src="${src}" alt=""></button>`).join('')}</div>` : ''}</div>`;
+  }
+  const qtyPicker = '<span class="qty"><button type="button" data-q="-1" aria-label="One fewer">−</button><output id="q">1</output><button type="button" data-q="1" aria-label="One more">+</button></span>';
+
+  function openProduct(key) {
+    const [kind, id] = key.split(':');
+    const p = P.find((x) => x.id === id);
+    let html;
+    if (kind === 'original') {
+      html = gallery([`img/p${id}.jpg`], p.title) + `<div class="info"><h2 id="modal-title">${p.title}</h2>
+        <p class="price">${p.sold ? 'Sold' : money(C.prices.original)}</p>
+        <p class="desc">Original painting. One of one.</p>
+        <button class="btn" type="button" data-add="original:${id}" ${p.sold ? 'disabled' : ''}>${p.sold ? 'Sold' : 'Add to cart'}</button>
+        <ul class="facts"><li>30 × 45 cm</li><li>Signed, Kristine ’26</li><li>Shipping included</li></ul></div>`;
+    } else if (kind === 'all-originals') {
+      html = gallery(P.map((x) => `img/p${x.id}.jpg`), 'All original paintings') + `<div class="info"><h2 id="modal-title">The whole set</h2>
+        <p class="price">${money(C.prices.allOriginals)}</p>
+        <p class="desc">All ${P.length} original paintings, 30 × 45 cm each.</p>
+        <button class="btn" type="button" data-add="all-originals" ${P.some((x) => x.sold) ? 'disabled' : ''}>Add the set to cart</button>
+        <ul class="facts"><li>${P.length} paintings, one of one</li><li>Shipping included</li></ul></div>`;
+    } else if (kind === 'print') {
+      const box = (w, h) => `<span class="size-box"><span style="width:${w}px;height:${h}px"></span></span>`;
+      html = gallery([`img/p${id}.jpg`], `${p.title}, print`) + `<div class="info"><h2 id="modal-title">${p.title}</h2>
+        <p class="price" id="print-price">${money(C.prices.printPostcard)}</p>
+        <fieldset class="sizes"><legend>Choose a size</legend>
+          <label class="size"><input type="radio" name="size" value="postcard" checked>${box(16, 24)}<b>Postcard</b><small>10 × 15 cm<br>about 4 × 6 in<br>${money(C.prices.printPostcard)}</small></label>
+          <label class="size"><input type="radio" name="size" value="full">${box(46, 69)}<b>Full size</b><small>30 × 45 cm<br>same as the painting<br>${money(C.prices.printFull)}</small></label>
+        </fieldset>
+        <div class="buy-row">${qtyPicker}<button class="btn" type="button" id="add-print" data-id="${id}">Add to cart</button></div>
+        <ul class="facts"><li>Print of the original painting</li><li>Shipping included</li></ul></div>`;
+    } else if (kind === 'sticker') {
+      const s = C.stickerSheets.find((x) => x.id === id);
+      html = gallery([`img/stickers-${id}.jpg`, `img/stickers-${id}-flat.jpg`], `${s.title}: A5 sheet with 4 stickers`) + `<div class="info"><h2 id="modal-title">${s.title}</h2>
+        <p class="price">${money(C.prices.stickerSheet)}</p>
+        <p class="desc">A5 glossy sticker sheet with 4 stickers of the paintings.</p>
+        <div class="buy-row">${qtyPicker}<button class="btn" type="button" data-add-qty="sticker:${id}">Add to cart</button></div>
+        <ul class="facts"><li>A5, 14.8 × 21 cm</li><li>4 stickers</li><li>Shipping included</li></ul></div>`;
+    } else if (kind === 'tattoos') {
+      html = gallery(['img/tattoos-hand.jpg', 'img/tattoos-sheet.jpg'], 'Temporary tattoos of the paintings on a hand') + `<div class="info"><h2 id="modal-title">Temporary tattoos</h2>
+        <p class="price">${money(C.prices.tattooPack)}</p>
+        <p class="desc">A pack of 12 temporary tattoos of the paintings.</p>
+        <div class="buy-row">${qtyPicker}<button class="btn" type="button" data-add-qty="tattoos">Add to cart</button></div>
+        <ul class="facts"><li>12 tattoos per pack</li><li>Shipping included</li></ul></div>`;
+    } else return;
+    $('#modal-body').innerHTML = html;
+    modal.showModal();
+  }
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) return modal.close(); // backdrop
+    const t = e.target.closest('[data-thumb]');
+    if (t) {
+      $('#g-main').src = t.dataset.thumb;
+      modal.querySelectorAll('[data-thumb]').forEach((b) => b.setAttribute('aria-pressed', b === t));
+    }
+    const q = e.target.closest('[data-q]');
+    if (q) $('#q').textContent = Math.max(1, Math.min(50, +$('#q').textContent + +q.dataset.q));
+    const aq = e.target.closest('[data-add-qty]');
+    if (aq) { add(aq.dataset.addQty, +$('#q').textContent); modal.close(); }
+    const ap = e.target.closest('#add-print');
+    if (ap) {
+      add(`print:${ap.dataset.id}:${modal.querySelector('input[name="size"]:checked').value}`, +$('#q').textContent);
+      modal.close();
+    }
+  });
+  modal.addEventListener('change', (e) => {
+    if (e.target.name === 'size') $('#print-price').textContent = money(e.target.value === 'full' ? C.prices.printFull : C.prices.printPostcard);
+  });
+
+  // ---------------------------------------------------------------- global clicks
+  const drawer = $('#cart');
+  function openCart() { $('#modal').open && modal.close(); renderCart(); drawer.showModal(); }
+  document.addEventListener('click', (e) => {
+    const open = e.target.closest('[data-open]'), addBtn = e.target.closest('[data-add]');
+    if (open) openProduct(open.dataset.open);
+    if (addBtn && !addBtn.disabled) { add(addBtn.dataset.add); if (modal.open) modal.close(); }
+    if (e.target.closest('[data-cart-open]')) openCart();
+    if (e.target.closest('[data-close]')) e.target.closest('dialog').close();
+  });
+  drawer.addEventListener('click', (e) => { if (e.target === drawer) drawer.close(); });
+
+  // ---------------------------------------------------------------- scroll reveal
+  const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+    if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+  }), { threshold: 0.15 });
+  document.querySelectorAll('[data-reveal], .sec-tattoos').forEach((el) => io.observe(el));
+
+  // ---------------------------------------------------------------- signup (Netlify form + welcome email, as before)
+  $('#signup-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const email = form.email.value;
+    await Promise.allSettled([
+      fetch('/.netlify/functions/send-welcome-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) }),
+      fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ 'form-name': 'art-signup', email }) }),
+    ]);
+    form.hidden = true; $('#signup-done').hidden = false;
+  });
+
+  // ---------------------------------------------------------------- back from Stripe
+  const status = new URLSearchParams(location.search).get('checkout');
+  if (status === 'success') { cart = {}; save(); toast('Thank you! Your order is in. A receipt is on its way to your email.'); }
+  if (status === 'cancelled') toast('Checkout cancelled. Your cart is saved.');
+  if (status) history.replaceState(null, '', location.pathname);
+
+  renderCart();
+})();

@@ -1,0 +1,25 @@
+{
+  "currency": "usd",
+  "prices": {
+    "original": 55000,
+    "allOriginals": 600000,
+    "printPostcard": 700,
+    "printFull": 3500,
+    "stickerSheet": 1000,
+    "tattooPack": 1000
+  },
+  "paintings": [
+    { "id": "01", "title": "Painting 01", "sold": false },
+    { "id": "02", "title": "Painting 02", "sold": false },
+    { "id": "03", "title": "Painting 03", "sold": false },
+    { "id": "09", "title": "Painting 09", "sold": false },
+    { "id": "10", "title": "Painting 10", "sold": false },
+    { "id": "11", "title": "Painting 11", "sold": false },
+    { "id": "12", "title": "Painting 12", "sold": false }
+  ],
+  "stickerSheets": [
+    { "id": "1", "title": "Sticker Sheet 01", "paintings": ["01", "02", "03", "04"] },
+    { "id": "2", "title": "Sticker Sheet 02", "paintings": ["05", "06", "07", "08"] },
+    { "id": "3", "title": "Sticker Sheet 03", "paintings": ["09", "10", "11", "12"] }
+  ]
+}

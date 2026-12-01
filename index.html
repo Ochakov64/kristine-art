@@ -3,245 +3,162 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kristine Stefanija</title>
-  <meta name="description" content="Artist painting and launching art drops.">
+  <title>Kristine Stefanija · Shop</title>
+  <meta name="description" content="Original paintings, prints, sticker sheets and temporary tattoos by Kristine Stefanija. Shipping included.">
+  <meta property="og:title" content="Kristine Stefanija · Shop">
+  <meta property="og:description" content="Original paintings, prints, sticker sheets and temporary tattoos. Shipping included.">
+  <meta property="og:image" content="https://www.kristinestefanija.com/img/p01.jpg">
+  <link rel="icon" href="img/logo.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --blue: #1E7FFF;
-      --white: #ffffff;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: "Poppins", sans-serif;
-      background-color: #fffeea;
-      color: var(--blue);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 4rem 1.5rem;
-      font-weight: 700;
-    }
-
-    .container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2.5rem;
-      max-width: 28rem;
-      width: 100%;
-      text-align: center;
-    }
-
-    .logo {
-      width: 280px;
-      height: auto;
-    }
-
-    .emojis {
-      font-size: 1.5rem;
-      letter-spacing: 0.5em;
-    }
-
-    .main-text {
-      font-weight: 700;
-      text-transform: uppercase;
-      line-height: 1.625;
-      font-size: 1rem;
-    }
-
-    @media (min-width: 768px) {
-      .main-text {
-        font-size: 1.125rem;
-      }
-    }
-
-    .links-row {
-      display: flex;
-      gap: 1.5rem;
-    }
-
-    .instagram-link {
-      font-weight: 700;
-      text-transform: uppercase;
-      text-decoration: underline;
-      text-underline-offset: 4px;
-      font-size: 1rem;
-      color: var(--blue);
-    }
-
-    .contact-link {
-      color: var(--blue);
-      text-decoration: none;
-    }
-
-    .signup-form {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.75rem;
-      width: 100%;
-    }
-
-    @media (min-width: 640px) {
-      .signup-form {
-        flex-direction: row;
-        width: auto;
-      }
-    }
-
-    .signup-form input {
-      width: 100%;
-      padding: 0.5rem 1rem;
-      font-family: "Poppins", sans-serif;
-      font-weight: 700;
-      text-transform: uppercase;
-      font-size: 0.875rem;
-      background: transparent;
-      border: 2px solid var(--blue);
-      border-radius: 9999px;
-      color: var(--blue);
-      outline: none;
-    }
-
-    @media (min-width: 640px) {
-      .signup-form input {
-        width: 16rem;
-      }
-    }
-
-    .signup-form input::placeholder {
-      color: var(--blue);
-      opacity: 0.6;
-    }
-
-    .signup-form button {
-      padding: 0.5rem 1.5rem;
-      font-family: "Poppins", sans-serif;
-      font-weight: 700;
-      text-transform: uppercase;
-      font-size: 0.875rem;
-      background: var(--blue);
-      color: var(--white);
-      border: 2px solid var(--blue);
-      border-radius: 9999px;
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
-
-    .signup-form button:hover {
-      opacity: 0.9;
-    }
-
-    .confirmation {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1.5rem;
-      text-align: center;
-    }
-
-    .confirmation h2 {
-      font-weight: 700;
-      text-transform: uppercase;
-      font-size: 2rem;
-      margin: 0;
-    }
-
-    .confirmation p {
-      font-weight: 700;
-      text-transform: uppercase;
-      font-size: 0.875rem;
-      line-height: 1.625;
-      max-width: 24rem;
-    }
-
-    .confirmation-emoji {
-      font-size: 2rem;
-    }
-
-    .hidden {
-      display: none;
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shop.css">
 </head>
 <body>
-  <div class="container">
-    <img src="logo.png" alt="Kristine Stefanija" class="logo">
+  <a class="skip" href="#originals">Skip to the shop</a>
 
-    <div class="emojis">🧿🧿🧿</div>
+  <div class="announce">Shipping included on everything ✺ Originals · Prints · Stickers · Tattoos</div>
 
-    <p class="main-text">
-      DROP #1: NOVEMBER 25 2026<br><br>
-      5 ORIGINALS, 55 PRINTS<br><br>
-      SIGN UP BELOW AND BE THE FIRST TO ACCESS.
-    </p>
+  <header class="nav">
+    <a class="brand" href="#top">Kristine Stefanija</a>
+    <nav class="nav-links" aria-label="Shop categories">
+      <a href="#originals">Originals</a>
+      <a href="#prints">Prints</a>
+      <a href="#stickers">Stickers</a>
+      <a href="#tattoos">Tattoos</a>
+    </nav>
+    <button class="cart-btn" type="button" data-cart-open>Cart (<span id="cart-count">0</span>)</button>
+  </header>
 
-    <div class="links-row">
-      <a href="https://www.instagram.com/kristinestefanija/" target="_blank" rel="noopener noreferrer" class="instagram-link">
-        INSTAGRAM
+  <main>
+    <section class="hero" id="top">
+      <div class="hero-stage" id="hero-stage">
+        <img class="sun" src="img/logo.webp" alt="Kristine Stefanija" width="900" height="900">
+        <!-- floating painting stickers are added by shop.js -->
+      </div>
+      <h1 class="hero-title">Kristine<br>Stefanija</h1>
+      <p class="hero-sub">12 original paintings · 30 × 45 cm<br>Originals, prints, stickers and temporary tattoos</p>
+    </section>
+
+    <nav class="cats" aria-label="Shop categories">
+      <a class="cat cat-originals" href="#originals">
+        <img src="img/p01-sticker.webp" alt="" class="cat-art">
+        <span class="cat-name">Originals</span>
+        <span class="cat-price">$550 each</span>
       </a>
-      <a href="https://substack.com/@kristinestefanija" target="_blank" rel="noopener noreferrer" class="instagram-link">
-        SUBSTACK
+      <a class="cat cat-prints" href="#prints">
+        <img src="img/p02-sticker.webp" alt="" class="cat-art">
+        <span class="cat-name">Prints</span>
+        <span class="cat-price">from $7</span>
       </a>
+      <a class="cat cat-stickers" href="#stickers">
+        <img src="img/p03-sticker.webp" alt="" class="cat-art">
+        <span class="cat-name">Stickers</span>
+        <span class="cat-price">$10 a sheet</span>
+      </a>
+      <a class="cat cat-tattoos" href="#tattoos">
+        <img src="img/p01-cut.webp" alt="" class="cat-art">
+        <span class="cat-name">Tattoos</span>
+        <span class="cat-price">$10 for 12</span>
+      </a>
+    </nav>
+
+    <div class="marquee" aria-hidden="true"><div class="marquee-track">
+      <span>Originals ✺ Prints ✺ Stickers ✺ Tattoos ✺ Shipping included ✺&nbsp;</span>
+      <span>Originals ✺ Prints ✺ Stickers ✺ Tattoos ✺ Shipping included ✺&nbsp;</span>
+    </div></div>
+
+    <section class="sec sec-originals" id="originals">
+      <header class="sec-head" data-reveal>
+        <h2>Originals</h2>
+        <p>One of one. 30 × 45 cm. <strong>$550 each</strong>, shipping included.</p>
+      </header>
+      <div class="all-set" data-reveal>
+        <button class="fan" type="button" data-open="all-originals" aria-label="See the full set of originals" id="fan"></button>
+        <div class="all-set-text">
+          <h3>The whole set</h3>
+          <p>All <span data-count>12</span> original paintings together for <strong>$6,000</strong>.</p>
+          <button class="btn" type="button" data-add="all-originals">Add the set to cart</button>
+        </div>
+      </div>
+      <div class="grid grid-originals" id="grid-originals"></div>
+    </section>
+
+    <section class="sec sec-prints" id="prints">
+      <header class="sec-head" data-reveal>
+        <h2>Prints</h2>
+        <p><strong>Postcard</strong> 10 × 15 cm (about 4 × 6 in) · $7<br><strong>Full size</strong> 30 × 45 cm, same size as the painting · $35<br>Tap a print to choose the size.</p>
+      </header>
+      <div class="grid grid-prints" id="grid-prints"></div>
+    </section>
+
+    <section class="sec sec-stickers" id="stickers">
+      <header class="sec-head" data-reveal>
+        <h2>Sticker sheets</h2>
+        <p>A5 glossy sheets, 4 stickers each. 3 designs. <strong>$10 a sheet</strong>.</p>
+      </header>
+      <div class="grid grid-stickers" id="grid-stickers"></div>
+    </section>
+
+    <section class="sec sec-tattoos" id="tattoos">
+      <div class="stamps" id="stamps" aria-hidden="true"></div>
+      <header class="sec-head" data-reveal>
+        <h2>Temporary tattoos</h2>
+        <p>A pack of 12 temporary tattoos of the paintings. <strong>$10 a pack</strong>.</p>
+      </header>
+      <div class="tattoo-product" data-reveal>
+        <button class="tattoo-pics" type="button" data-open="tattoos" aria-label="See the tattoo pack">
+          <img src="img/tattoos-hand.jpg" alt="Two temporary tattoos of the paintings on a hand and forearm" loading="lazy">
+          <img src="img/tattoos-sheet.jpg" alt="Sheet of 12 temporary tattoos" loading="lazy">
+        </button>
+        <div class="tattoo-buy">
+          <p class="price-big">$10</p>
+          <p>12 tattoos · shipping included</p>
+          <button class="btn btn-lime" type="button" data-add="tattoos">Add to cart</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-signup">
+      <h2>Hear about the next drop first</h2>
+      <form class="signup-form" id="signup-form" name="art-signup" method="POST" data-netlify="true">
+        <input type="email" name="email" placeholder="Email address" aria-label="Email address" required>
+        <button class="btn btn-pink" type="submit">Notify me</button>
+      </form>
+      <p class="signup-done" id="signup-done" hidden>You're in! 🧿</p>
     </div>
-
-    <p class="main-text">
-      CONTACT: <a href="mailto:hello@kristinestefanija.com" class="contact-link">HELLO@KRISTINESTEFANIJA.COM</a>
-    </p>
-
-    <div class="confirmation hidden" id="confirmation">
-      <div class="confirmation-emoji">🧿</div>
-      <h2>YOU'RE IN!</h2>
+    <div class="foot-links">
+      <a href="https://www.instagram.com/kristinestefanija/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a href="https://substack.com/@kristinestefanija" target="_blank" rel="noopener noreferrer">Substack</a>
+      <a href="mailto:hello@kristinestefanija.com">hello@kristinestefanija.com</a>
     </div>
+    <p class="foot-small">© 2026 Kristine Stefanija · Shipping included on every order</p>
+  </footer>
 
-    <form class="signup-form" id="signup-form" name="art-signup" method="POST" netlify>
-      <input type="email" name="email" placeholder="EMAIL ADDRESS" required>
-      <button type="submit">NOTIFY ME</button>
-    </form>
-  </div>
+  <dialog class="modal" id="modal" aria-labelledby="modal-title">
+    <button class="x" type="button" data-close aria-label="Close">✕</button>
+    <div class="modal-body" id="modal-body"></div>
+  </dialog>
 
-  <script>
-    document.getElementById('signup-form').addEventListener('submit', async function(e) {
-      e.preventDefault();
+  <dialog class="drawer" id="cart" aria-labelledby="cart-title">
+    <div class="drawer-head">
+      <h2 id="cart-title">Your cart</h2>
+      <button class="x" type="button" data-close aria-label="Close cart">✕</button>
+    </div>
+    <ul class="cart-lines" id="cart-lines"></ul>
+    <div class="drawer-foot">
+      <p class="cart-total"><span>Total</span><strong id="cart-total">$0</strong></p>
+      <p class="cart-note">Shipping included.</p>
+      <p class="cart-error" id="cart-error" role="alert" hidden></p>
+      <button class="btn btn-wide" type="button" id="checkout">Checkout</button>
+    </div>
+  </dialog>
 
-      const email = this.querySelector('input[name="email"]').value;
-      const form = this;
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-      try {
-        await fetch('/.netlify/functions/send-welcome-email', {
-          method: 'POST',
-          body: JSON.stringify({ email }),
-          headers: { 'Content-Type': 'application/json' }
-        });
-      } catch (error) {
-        console.error('Error sending email:', error);
-      }
-
-      try {
-        const formData = new FormData(form);
-        await fetch(form.getAttribute('action') || '/', {
-          method: 'POST',
-          body: formData
-        });
-      } catch (error) {
-        console.error('Error submitting form:', error);
-      }
-
-      setTimeout(() => {
-        document.getElementById('signup-form').classList.add('hidden');
-        document.getElementById('confirmation').classList.remove('hidden');
-      }, 300);
-    });
-  </script>
+  <script src="catalog.js"></script>
+  <script src="shop.js"></script>
 </body>
 </html>
