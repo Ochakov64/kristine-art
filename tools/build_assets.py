@@ -41,20 +41,30 @@ def fit_h(im, h):
 
 
 def color_mask(rgb):
-    """everything that is not the purple/magenta canvas (for paintings u2net gets wrong)"""
+    """cut only the pink/purple canvas, keep every green piece. uint8 0..255"""
     hsv = cv2.cvtColor(np.array(rgb), cv2.COLOR_RGB2HSV).astype(int)
     h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-    fig = (~(((h >= 125) | (h <= 6)) & (s > 60) & (v > 70))).astype(np.uint8)
-    fig = cv2.morphologyEx(fig, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
-    return cv2.morphologyEx(fig, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8)) * 255
+    bg = cv2.medianBlur((((h >= 125) | (h <= 10)) & (s > 60) & (v > 70)).astype(np.uint8) * 255, 5) > 0
+    # canvas = purple touching the edge, or a big patch; small purple specks inside clothing stay
+    H, W = bg.shape
+    n, lab, st, _ = cv2.connectedComponentsWithStats(bg.astype(np.uint8), connectivity=8)
+    canvas = np.array([False] + [x == 0 or y == 0 or x + w == W or y + hh == H or a > 0.003 * H * W
+                                 for x, y, w, hh, a in st[1:]])
+    fg = (~canvas[lab]).astype(np.uint8)
+    fg = cv2.erode(fg, np.ones((3, 3), np.uint8))  # drop the 1px green/purple blend rim
+    n, lab, st, _ = cv2.connectedComponentsWithStats(fg, connectivity=8)
+    fg = np.isin(lab, [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= 150]).astype(np.float32)
+    return (cv2.GaussianBlur(fg, (0, 0), 0.8) * 255).astype(np.uint8)
 
 
 COLOR_CUT = {"11", "12"}  # u2net drops most of the figure on these
 
 
 def figure_mask(rgb, pid=""):
-    """u2net (or colour) mask -> biggest blobs, holes filled, smoothed. uint8 0..255"""
-    m = color_mask(rgb) if pid in COLOR_CUT else np.array(remove(rgb, session=SESSION, only_mask=True))
+    """u2net mask -> biggest blobs, holes filled, smoothed (colour cut for COLOR_CUT). uint8 0..255"""
+    if pid in COLOR_CUT:
+        return color_mask(rgb)
+    m = np.array(remove(rgb, session=SESSION, only_mask=True))
     b = (m > 128).astype(np.uint8)
     n, lab, stats, _ = cv2.connectedComponentsWithStats(b, connectivity=8)
     if n > 1:
