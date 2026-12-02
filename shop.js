@@ -168,7 +168,7 @@
         <img src="img/p${p.id}-sm.jpg" alt="${p.title}, print" loading="lazy">
       </button>
       <div class="card-row"><h3>${p.title}</h3><span>from ${money(C.prices.printPostcard)}</span></div>
-      <span class="card-sub">Postcard or full size. Tap to choose.</span>
+      <span class="card-sub">Postcard · 3.9 × 5.9 in<br>Full size · 11.8 × 17.7 in</span>
     </div>`).join('');
 
   // ---------------------------------------------------------------- stickers
@@ -215,8 +215,8 @@
       html = gallery([`img/p${id}.jpg`], `${p.title}, print`) + `<div class="info"><h2 id="modal-title">${p.title}</h2>
         <p class="price" id="print-price">${money(C.prices.printPostcard)}</p>
         <fieldset class="sizes"><legend>Choose a size</legend>
-          <label class="size"><input type="radio" name="size" value="postcard" checked>${box(16, 24)}<b>Postcard</b><small>10 × 15 cm<br>about 4 × 6 in<br>${money(C.prices.printPostcard)}</small></label>
-          <label class="size"><input type="radio" name="size" value="full">${box(46, 69)}<b>Full size</b><small>30 × 45 cm<br>same as the painting<br>${money(C.prices.printFull)}</small></label>
+          <label class="size"><input type="radio" name="size" value="postcard" checked>${box(16, 24)}<b>Postcard</b><small>10 × 15 cm<br>3.9 × 5.9 in<br>${money(C.prices.printPostcard)}</small></label>
+          <label class="size"><input type="radio" name="size" value="full">${box(46, 69)}<b>Full size</b><small>30 × 45 cm<br>11.8 × 17.7 in<br>${money(C.prices.printFull)}</small></label>
         </fieldset>
         <div class="buy-row">${qtyPicker}<button class="btn" type="button" id="add-print" data-id="${id}">Add to cart</button></div>
         <ul class="facts"><li>Print of the original painting</li><li>Shipping included</li></ul></div>`;
