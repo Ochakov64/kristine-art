@@ -222,7 +222,7 @@
         <div class="buy-row">${qtyPicker}<button class="btn" type="button" id="add-print" data-id="${id}">Add to cart</button></div>
         <p class="desc"><strong>Limited edition print, hand signed and numbered.</strong> Full size: giclée print on Photo Rag 308g heavyweight 100% cotton paper.</p>
         <p class="desc"><strong>Sold unframed.</strong> To keep shipping costs down, full-size prints ship rolled in a protective tube. <strong>Suggested frame:</strong> floated in an acrylic box frame.</p>
-        <ul class="facts"><li>Limited edition of 55 across 2 sizes</li><li>Hand signed with certificate of authentication</li><li>Shipping included</li></ul></div>`;
+        <ul class="facts"><li>Limited edition of 55 across 2 sizes</li><li>Hand signed with certificate of authentication</li><li>Free worldwide shipping</li></ul></div>`;
     } else if (kind === 'sticker') {
       const s = C.stickerSheets.find((x) => x.id === id);
       html = gallery([`img/stickers-${id}.jpg`, `img/stickers-${id}-flat.jpg`], `${s.title}: A5 sheet with 4 stickers`) + `<div class="info"><h2 id="modal-title">${s.title}</h2>
