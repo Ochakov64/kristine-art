@@ -220,7 +220,7 @@
           <label class="size"><input type="radio" name="size" value="full">${box(46, 69)}<b>Full size</b><small>30 × 45 cm<br>11.8 × 17.7 in<br>${money(C.prices.printFull)}</small></label>
         </fieldset>
         <div class="buy-row">${qtyPicker}<button class="btn" type="button" id="add-print" data-id="${id}">Add to cart</button></div>
-        <p class="desc"><strong>Limited edition giclée print on Photo Rag 308g heavyweight 100% cotton paper, hand signed and numbered.</strong></p>
+        <p class="desc"><strong>Limited edition print, hand signed and numbered.</strong> Full size: giclée print on Photo Rag 308g heavyweight 100% cotton paper.</p>
         <p class="desc"><strong>Sold unframed.</strong> To keep shipping costs down, full-size prints ship rolled in a protective tube. <strong>Suggested frame:</strong> floated in an acrylic box frame.</p>
         <ul class="facts"><li>Limited edition of 55 across 2 sizes</li><li>Hand signed with certificate of authentication</li><li>Shipping included</li></ul></div>`;
     } else if (kind === 'sticker') {
