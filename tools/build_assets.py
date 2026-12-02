@@ -246,15 +246,17 @@ def sheet_flat(sheet, bg, out):
 # ---------------------------------------------------------------- temporary tattoos: whole paintings, not cut-outs
 TATTOO_ORDER = ["11", "09", "01", "05", "04", "03", "10", "06", "12", "08", "07", "02"]  # Kristine's sheet layout
 
-# where the paintings sit on her arms in art/arms.jpg: (painting id, centre x, centre y, height px, rotation deg),
-# one where each of her old flash tattoos was
+# where the paintings sit on her arms in art/arms.jpg: (painting id, centre x, centre y, height px, rotation deg).
+# Each painting once, each one wholly on a single surface (upper arm, shoulder, forearm), clear of the hands,
+# the other arm, the straps and the leopard print, so nothing wraps onto another body part.
 ARM_TATTOOS = [
-    ("01", 244, 916, 60, -12), ("05", 172, 984, 66, 10), ("09", 284, 1034, 66, -8), ("03", 82, 1064, 62, 18),
-    ("11", 159, 1106, 62, -6), ("07", 234, 1109, 58, 14), ("12", 256, 1219, 60, -10), ("02", 144, 1447, 80, -14),
-    ("04", 890, 911, 60, 8), ("10", 984, 952, 64, -10), ("06", 882, 1076, 56, 12), ("08", 986, 1074, 60, -8),
-    ("02", 947, 1139, 66, 6), ("09", 1010, 1215, 66, -12), ("11", 1104, 1204, 56, 10), ("05", 1066, 1272, 58, 15),
-    ("12", 947, 1309, 76, -6), ("03", 1134, 1336, 62, -10), ("01", 1035, 1417, 84, 8), ("07", 894, 1504, 84, -10),
-    ("10", 790, 1252, 62, 6), ("04", 535, 1349, 80, -8), ("06", 699, 1362, 88, 6), ("08", 717, 1492, 80, -6),
+    ("01", 272, 955, 120, -12),   # her right upper arm, left of the strap
+    ("05", 935, 965, 140, 8),     # left shoulder
+    ("09", 1010, 1150, 130, 10),  # left upper arm, above the elbow
+    ("06", 440, 1230, 130, -10),  # right forearm, below the hand with the pen
+    ("10", 830, 1395, 150, 6),    # left forearm across the bottom
+    ("02", 1045, 1425, 150, -5),  # left forearm by the elbow
+    ("04", 92, 1488, 112, 8),     # forearm under the ringed fingers
 ]
 
 
@@ -305,6 +307,7 @@ def tattoo_on_skin(photo, lit, places, out, ink=(0.6, 0.8)):
         comp(layer, t, cx - t.width / 2, cy - t.height / 2)
         lay = np.array(layer).astype(np.float32) / 255
         col = cv2.GaussianBlur(lay[..., :3], (0, 0), 1.0)
+        assert (smask[lay[..., 3] > 0.5] > 0.5).mean() > 0.99, f"tattoo {pid} at {cx},{cy} runs off the skin"
         a = (cv2.GaussianBlur(lay[..., 3], (0, 0), 1.0) * smask * ink[1])[..., None]
         res = res * (1 - a) + np.clip(col * skin / tone + sheen[..., None], 0, 1) * a
     res = Image.fromarray((res * 255).clip(0, 255).astype(np.uint8))
