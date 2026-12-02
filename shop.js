@@ -256,6 +256,7 @@
   });
   hello.addEventListener('click', (e) => { if (e.target === hello) hello.close(); });
   hello.addEventListener('close', () => helloVid.pause());
+  helloVid.addEventListener('contextmenu', (e) => e.preventDefault()); // no "Save video as…"
 
   // ---------------------------------------------------------------- scroll reveal
   const io = new IntersectionObserver((entries) => entries.forEach((en) => {

@@ -36,7 +36,7 @@
         <div class="sun">
           <div class="sun-rays"><img src="img/sun.webp" alt="" width="1000" height="1000"></div>
           <img src="img/face.webp" alt="Kristine Stefanija" width="1000" height="1000">
-          <button class="face-btn" type="button" data-hello aria-label="Play a hello video from Kristine"></button>
+          <button class="face-btn" type="button" data-hello aria-label="Play a hello video from Kristine"><span class="click-me say-hi" aria-hidden="true">← say hi</span></button>
         </div>
         <!-- floating painting stickers are added by shop.js -->
       </div>
@@ -148,7 +148,7 @@
 
   <dialog class="video-pop" id="hello" aria-label="Hello from Kristine">
     <button class="x" type="button" data-close aria-label="Close video">✕</button>
-    <video src="img/hello.mp4" poster="img/hello.jpg" controls playsinline preload="none"></video>
+    <video src="img/hello.mp4" poster="img/hello.jpg" controls controlslist="nodownload" disablepictureinpicture playsinline preload="none"></video>
   </dialog>
 
   <dialog class="drawer" id="cart" aria-labelledby="cart-title">

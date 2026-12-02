@@ -93,6 +93,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; lett
 .sun-rays img { animation: spin 1.6s linear infinite paused; filter: drop-shadow(0 0 18px rgba(20, 26, 69, .35)); }
 .sun:hover .sun-rays img { animation-play-state: running; }
 .face-btn { position: absolute; inset: 29.5%; border-radius: 50%; } /* ponytail: the photo circle spans 29.5%-70.5% of face.webp */
+.face-btn .say-hi { left: calc(100% - 6px); top: calc(50% - .8em); padding: .1em .6em; border-radius: 99px; background: var(--navy); pointer-events: auto; }
 .face-btn:focus-visible { outline: 4px solid var(--lime); outline-offset: 4px; }
 .float {
   position: absolute; left: var(--x); top: var(--y);
