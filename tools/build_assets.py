@@ -65,8 +65,8 @@ def color_mask(rgb, hue_min=125):
 CUT_HUE = {"06": 112, "07": 112}  # navy/violet strokes and dots on these canvases count as background too
 
 
-# corners (x0, y0, x1, y1 as fractions) cleared from the cut-out: 11's dark signature only half-survives the cut
-ERASE = {"11": (0, 0, 0.47, 0.06)}
+# signature corners (x0, y0, x1, y1 as fractions) left out of the cut-outs, stickers and tattoos
+ERASE = {"02": (0, 0, 0.52, 0.05), "10": (0, 0, 0.46, 0.05), "11": (0, 0, 0.47, 0.06)}
 
 
 def figure_mask(rgb, pid=""):
