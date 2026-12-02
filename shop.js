@@ -181,10 +181,10 @@
       <button class="btn" type="button" data-add="sticker:${s.id}">Add to cart</button>
     </article>`).join('');
 
-  // ---------------------------------------------------------------- tattoos: stamped-on cut-outs
+  // ---------------------------------------------------------------- tattoos: whole paintings stamped around
   const stampSpots = [[3, 8, -12], [86, 6, 10], [6, 70, 8], [90, 62, -9], [18, 38, 14], [78, 34, -14]];
   $('#stamps').innerHTML = stampSpots.map(([x, y, r], i) =>
-    `<img src="img/p${P[i % P.length].id}-cut.webp" alt="" loading="lazy" style="--x:${x}%;--y:${y}%;--r:${r}deg;--delay:${i * 0.12}s">`).join('');
+    `<img src="img/p${P[i % P.length].id}-sm.jpg" alt="" loading="lazy" style="--x:${x}%;--y:${y}%;--r:${r}deg;--delay:${i * 0.12}s">`).join('');
 
   // ---------------------------------------------------------------- product popup
   const modal = $('#modal');
@@ -228,7 +228,7 @@
         <div class="buy-row">${qtyPicker}<button class="btn" type="button" data-add-qty="sticker:${id}">Add to cart</button></div>
         <ul class="facts"><li>A5, 14.8 × 21 cm</li><li>4 stickers</li><li>Shipping included</li></ul></div>`;
     } else if (kind === 'tattoos') {
-      html = gallery(['img/tattoos-hand.jpg', 'img/tattoos-sheet.jpg'], 'Temporary tattoos of the paintings on a hand') + `<div class="info"><h2 id="modal-title">Temporary tattoos</h2>
+      html = gallery(['img/tattoos-arms.jpg', 'img/tattoos-sheet.jpg'], 'Temporary tattoos of the paintings on Kristine\'s arms') + `<div class="info"><h2 id="modal-title">Temporary tattoos</h2>
         <p class="price">${money(C.prices.tattooPack)}</p>
         <p class="desc">A pack of 12 temporary tattoos of the paintings.</p>
         <div class="buy-row">${qtyPicker}<button class="btn" type="button" data-add-qty="tattoos">Add to cart</button></div>

@@ -272,14 +272,14 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; lett
 .tattoo-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; text-align: left; }
 .tattoo-pics img { border: 3px solid var(--lime); border-radius: 22px; aspect-ratio: 4 / 5; object-fit: cover; transition: rotate .3s var(--pop); }
 .tattoo-pics img:first-child { rotate: -2deg; }
-.tattoo-pics img:last-child { rotate: 2deg; }
+.tattoo-pics img:last-child { rotate: 2deg; object-fit: contain; background: #76cb2d; } /* her sheet is near square: show it whole on its own green */
 .tattoo-pics:hover img { rotate: 0deg; }
 .tattoo-buy { text-align: center; font-weight: 600; }
 .price-big { font-family: var(--display); font-size: 5rem; color: var(--lime); line-height: 1; }
 .tattoo-buy .btn { margin-top: 18px; }
 .stamps { position: absolute; inset: 0; pointer-events: none; }
 .stamps img {
-  position: absolute; width: clamp(56px, 7vw, 96px); opacity: .9;
+  position: absolute; width: clamp(48px, 5.5vw, 76px); opacity: .9; border-radius: 6px;
   left: var(--x); top: var(--y); rotate: var(--r);
   scale: 0; transition: scale .5s var(--pop) var(--delay);
 }

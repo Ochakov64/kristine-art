@@ -3,17 +3,16 @@
 
     python tools/build_assets.py
 
-Needs: pillow numpy opencv-python-headless rembg  (u2net model downloads on first run).
+Needs: pillow numpy opencv-python-headless
 Writes img/: pNN.jpg, pNN-sm.jpg, pNN-fig.webp, pNN-bg.jpg, pNN-sticker.webp, pNN-cut.webp,
-stickers-K.jpg, stickers-K-flat.jpg, tattoos-hand.jpg, tattoos-sheet.jpg,
+stickers-K.jpg, stickers-K-flat.jpg, tattoos-arms.jpg, tattoos-sheet.jpg,
 sun.webp + face.webp (hero logo), logo.webp (favicon)
 """
 import json, math, os, random
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
-from rembg import new_session, remove
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART, OUT = f"{ROOT}/art", f"{ROOT}/img"
@@ -25,7 +24,6 @@ PURPLE, DEEP, LIME, GREEN = (122, 45, 140), (11, 59, 52), (200, 236, 26), (63, 1
 PINK, YELLOW, NAVY, LILAC = (255, 79, 163), (246, 239, 74), (20, 26, 69), (241, 228, 246)
 
 random.seed(26)
-SESSION = new_session("u2net")
 
 
 def comp(base, layer, x, y):
@@ -65,7 +63,7 @@ def color_mask(rgb, hue_min=125):
 CUT_HUE = {"06": 112, "07": 112}  # navy/violet strokes and dots on these canvases count as background too
 
 
-# signature corners (x0, y0, x1, y1 as fractions) left out of the cut-outs, stickers and tattoos
+# signature corners (x0, y0, x1, y1 as fractions) left out of the cut-outs and stickers
 ERASE = {"02": (0, 0, 0.52, 0.05), "10": (0, 0, 0.46, 0.05), "11": (0, 0, 0.47, 0.06)}
 
 
@@ -244,76 +242,71 @@ def sheet_flat(sheet, bg, out):
     canvas.convert("RGB").save(out, quality=88, optimize=True, progressive=True)
 
 
-# ---------------------------------------------------------------- temporary tattoos
-def tattoo_sheet(cuts, out):
-    W, H, head = 920, 1320, 170
-    paper = Image.new("RGBA", (W, H), (251, 251, 246, 255))
-    d = ImageDraw.Draw(paper)
-    for x in range(0, W, 40):
-        d.line((x, head, x, H), fill=(236, 238, 242), width=2)
-    for y in range(head, H, 40):
-        d.line((0, y, W, y), fill=(236, 238, 242), width=2)
-    d.rectangle((0, 0, W, head), fill=NAVY)
-    t1 = text_img("TEMPORARY TATTOOS", ImageFont.truetype(DISPLAY, 78), LIME)
-    t2 = text_img("PACK OF 12  ·  KRISTINE '26", ImageFont.truetype(BOLD, 34), PINK)
-    comp(paper, t1, (W - t1.width) / 2, 26)
-    comp(paper, t2, (W - t2.width) / 2, 30 + t1.height + 6)
+# ---------------------------------------------------------------- temporary tattoos: whole paintings, not cut-outs
+TATTOO_ORDER = ["11", "09", "01", "05", "04", "03", "10", "06", "12", "08", "07", "02"]  # Kristine's sheet layout
 
-    cols, rows, m = 3, 4, 30
-    cw, ch = (W - 2 * m) / cols, (H - head - 2 * m) / rows
-    for i in range(1, cols):
-        x = m + i * cw
-        for y in range(head + m, H - m, 22):
-            d.line((x, y, x, y + 10), fill=(190, 190, 196), width=3)
-    for j in range(1, rows):
-        y = head + m + j * ch
-        for x in range(m, W - m, 22):
-            d.line((x, y, x + 10, y), fill=(190, 190, 196), width=3)
-    for i, cut in enumerate(cuts[:12]):
-        c, r = i % cols, i // cols
-        im = cut
-        s = min((cw - 40) / im.width, (ch - 40) / im.height)
-        im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
-        comp(paper, im, m + c * cw + (cw - im.width) / 2, head + m + r * ch + (ch - im.height) / 2)
-    paper = gloss(rounded(paper, 26), strength=0.28, pos=0.45)
-
-    size = (1280, 1600)
-    p = warp(paper, 6, 0.0, size)
-    canvas = surface(size, (226, 120, 190))
-    canvas.alpha_composite(shadow_of(p, 20, 0.55), (22, 30))
-    canvas.alpha_composite(p)
-    canvas.convert("RGB").save(out, quality=86, optimize=True, progressive=True)
+# where the paintings sit on her arms in art/arms.jpg: (painting id, centre x, centre y, height px, rotation deg),
+# one where each of her old flash tattoos was
+ARM_TATTOOS = [
+    ("01", 244, 916, 60, -12), ("05", 172, 984, 66, 10), ("09", 284, 1034, 66, -8), ("03", 82, 1064, 62, 18),
+    ("11", 159, 1106, 62, -6), ("07", 234, 1109, 58, 14), ("12", 256, 1219, 60, -10), ("02", 144, 1447, 80, -14),
+    ("04", 890, 911, 60, 8), ("10", 984, 952, 64, -10), ("06", 882, 1076, 56, 12), ("08", 986, 1074, 60, -8),
+    ("02", 947, 1139, 66, 6), ("09", 1010, 1215, 66, -12), ("11", 1104, 1204, 56, 10), ("05", 1066, 1272, 58, 15),
+    ("12", 947, 1309, 76, -6), ("03", 1134, 1336, 62, -10), ("01", 1035, 1417, 84, 8), ("07", 894, 1504, 84, -10),
+    ("10", 790, 1252, 62, 6), ("04", 535, 1349, 80, -8), ("06", 699, 1362, 88, 6), ("08", 717, 1492, 80, -6),
+]
 
 
-def tattoo_on_skin(photo, cuts, places, out):
-    """places: [(cut index, centre x, centre y, height px, rotation deg)] in photo pixels"""
-    hand = Image.open(photo).convert("RGB")
-    skin = np.array(hand).astype(np.float32) / 255
-    hmask = np.array(remove(hand, session=SESSION, only_mask=True)).astype(np.float32) / 255
-    hmask = cv2.erode(hmask, np.ones((9, 9), np.uint8))
+def even_light(im):
+    """Same brightness, contrast and colour strength for every photo. The target (Lab lightness mean 113.5,
+    spread 47.9, chroma 50.6) is measured from the softly lit photo of painting 10 Kristine picked as the look."""
+    lab = cv2.cvtColor(np.array(im.convert("RGB")), cv2.COLOR_RGB2LAB).astype(np.float32)
+    l, ab = lab[..., 0], lab[..., 1:] - 128
+    l = (l - l.mean()) / l.std() * 47.9 + 113.5
+    ab *= 50.6 / np.hypot(ab[..., 0], ab[..., 1]).mean()
+    return Image.fromarray(cv2.cvtColor(np.dstack([l, ab + 128]).clip(0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB))
+
+
+def tattoo_sheet(lit, out):
+    """Kristine's own sheet design (art/tattoo-sheet.webp): the 12 tiles are redrawn from the evenly lit photos
+    on an even grid; her title column (x >= 1700) stays exactly as she made it."""
+    sheet = Image.open(f"{ART}/tattoo-sheet.webp").convert("RGB")
+    ImageDraw.Draw(sheet).rectangle((0, 0, 1690, sheet.height), fill=(118, 203, 45))  # her background green
+    x0, y0, x1, y1, gap = 28, 32, 1677, 1869, 20
+    w, h = (x1 - x0 - 3 * gap) / 4, (y1 - y0 - 2 * gap) / 3
+    for i, pid in enumerate(TATTOO_ORDER):
+        tile = ImageOps.fit(lit[pid], (round(w), round(h)), Image.LANCZOS)
+        sheet.paste(tile, (round(x0 + i % 4 * (w + gap)), round(y0 + i // 4 * (h + gap))))
+    sheet.save(out, quality=88, optimize=True, progressive=True)
+
+
+def tattoo_arms(lit, out):
+    """art/arms.jpg (Kristine, her old flash tattoos retouched out) with the paintings printed on her skin.
+    Like her old flash tattoos: the print is multiplied over the skin (takes on its tone, shading and pores),
+    a little see-through, softer colour, and as soft as the phone photo around it."""
+    photo = np.array(Image.open(f"{ART}/arms.jpg").convert("RGB"))
+    skin = photo.astype(np.float32) / 255
+    # ink only lands on skin: not on the tank top strap, the cable or the background
+    smask = cv2.inRange(cv2.cvtColor(photo, cv2.COLOR_RGB2YCrCb), (60, 133, 77), (255, 173, 127))
+    smask = cv2.morphologyEx(smask, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    smask = cv2.GaussianBlur(smask.astype(np.float32) / 255, (0, 0), 1.0)
+    tone = np.median(skin[smask > 0.5], axis=0)  # typical skin colour
     lum = skin @ np.float32([0.3, 0.59, 0.11])
-    texture = (lum / (cv2.GaussianBlur(lum, (0, 0), 4) + 1e-3)) ** 0.9  # pores, hair, creases
-    shade = cv2.GaussianBlur(lum, (0, 0), 30)
-    shade = shade / np.median(shade[hmask > 0.5])
-    sheen = np.clip((lum - cv2.GaussianBlur(lum, (0, 0), 18)) * 3, 0, 1)
+    sheen = np.clip((lum - cv2.GaussianBlur(lum, (0, 0), 18)) * 3, 0, 1) * 0.08  # faint film shine
 
-    out_img = skin.copy()
-    for idx, cx, cy, h, rot in places:
-        t = fit_h(cuts[idx % len(cuts)], h).rotate(rot, resample=Image.BICUBIC, expand=True)
-        layer = Image.new("RGBA", hand.size, (0, 0, 0, 0))
+    H, W = lum.shape
+    res = skin.copy()
+    for pid, cx, cy, h, rot in ARM_TATTOOS:
+        im = Image.blend(lit[pid].convert("L").convert("RGB"), lit[pid], 0.6)
+        t = rounded(fit_h(im, h), max(2, h // 16)).rotate(rot, resample=Image.BICUBIC, expand=True)
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         comp(layer, t, cx - t.width / 2, cy - t.height / 2)
         lay = np.array(layer).astype(np.float32) / 255
-        col = cv2.GaussianBlur(lay[..., :3], (0, 0), 0.7)
-        a = cv2.GaussianBlur(lay[..., 3], (0, 0), 1.0) * hmask * 0.93
-        ink = col * (0.25 + 0.75 * np.clip(shade, 0.6, 1.3))[..., None] * texture[..., None]
-        ink = ink * 0.88 + col * skin * 0.12  # a little skin tone bleeds through the print
-        ink += (sheen * 0.22 + 0.03)[..., None]  # temporary-tattoo film shine
-        a = a[..., None]
-        out_img = out_img * (1 - a) + np.clip(ink, 0, 1) * a
-    res = Image.fromarray((out_img * 255).clip(0, 255).astype(np.uint8))
-    top = (res.height - res.width * 5 // 4) // 2 + 40
-    res = res.crop((0, top, res.width, top + res.width * 5 // 4)).resize((1280, 1600), Image.LANCZOS)
-    res.save(out, quality=86, optimize=True, progressive=True)
+        col = cv2.GaussianBlur(lay[..., :3], (0, 0), 1.0)
+        a = (cv2.GaussianBlur(lay[..., 3], (0, 0), 1.0) * smask * 0.8)[..., None]
+        res = res * (1 - a) + np.clip(col * skin / tone + sheen[..., None], 0, 1) * a
+    res = Image.fromarray((res * 255).clip(0, 255).astype(np.uint8))
+    res.resize((1280, 1600), Image.LANCZOS).save(out, quality=86, optimize=True, progressive=True)
 
 
 # ---------------------------------------------------------------- logo
@@ -357,10 +350,9 @@ def main():
         sheet_flat(sheet, (250, 250, 244), f"{OUT}/stickers-{n}-flat.jpg")
 
     print("tattoos")
-    tcuts = [pick(p["id"], i) for i, p in enumerate((catalog["paintings"] * 12)[:12])]
-    tattoo_sheet(tcuts, f"{OUT}/tattoos-sheet.jpg")
-    tattoo_on_skin(f"{ART}/hand.jpg", tcuts, [(0, 850, 1110, 400, -4), (1, 690, 1800, 300, -14)],
-                   f"{OUT}/tattoos-hand.jpg")
+    lit = {pid: even_light(Image.open(f"{ART}/{pid}.jpg")) for pid in ids}
+    tattoo_sheet(lit, f"{OUT}/tattoos-sheet.jpg")
+    tattoo_arms(lit, f"{OUT}/tattoos-arms.jpg")
     logo()
     print("done")
 
