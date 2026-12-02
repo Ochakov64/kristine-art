@@ -228,7 +228,7 @@
         <div class="buy-row">${qtyPicker}<button class="btn" type="button" data-add-qty="sticker:${id}">Add to cart</button></div>
         <ul class="facts"><li>A5, 14.8 × 21 cm</li><li>4 stickers</li><li>Shipping included</li></ul></div>`;
     } else if (kind === 'tattoos') {
-      html = gallery(['img/tattoos-arms.jpg', 'img/tattoos-sheet.jpg'], 'Temporary tattoos of the paintings on Kristine\'s arms') + `<div class="info"><h2 id="modal-title">Temporary tattoos</h2>
+      html = gallery(['img/tattoos-arms.jpg', 'img/tattoos-sheet.jpg', 'img/tattoos-hand.jpg', 'img/tattoos-sheet-flat.jpg'], 'Temporary tattoos of the paintings on Kristine\'s arms') + `<div class="info"><h2 id="modal-title">Temporary tattoos</h2>
         <p class="price">${money(C.prices.tattooPack)}</p>
         <p class="desc">A pack of 12 temporary tattoos of the paintings.</p>
         <div class="buy-row">${qtyPicker}<button class="btn" type="button" data-add-qty="tattoos">Add to cart</button></div>

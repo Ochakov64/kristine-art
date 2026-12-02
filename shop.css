@@ -269,10 +269,10 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; lett
   display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(20px, 4vw, 48px); align-items: center;
   max-width: 1100px; margin: 0 auto; position: relative; z-index: 1;
 }
-.tattoo-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; text-align: left; }
+.tattoo-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; text-align: left; }
 .tattoo-pics img { border: 3px solid var(--lime); border-radius: 22px; aspect-ratio: 4 / 5; object-fit: cover; transition: rotate .3s var(--pop); }
 .tattoo-pics img:first-child { rotate: -2deg; }
-.tattoo-pics img:last-child { rotate: 2deg; object-fit: contain; background: #76cb2d; } /* her sheet is near square: show it whole on its own green */
+.tattoo-pics img:last-child { rotate: 2deg; }
 .tattoo-pics:hover img { rotate: 0deg; }
 .tattoo-buy { text-align: center; font-weight: 600; }
 .price-big { font-family: var(--display); font-size: 5rem; color: var(--lime); line-height: 1; }

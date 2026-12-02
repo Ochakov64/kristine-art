@@ -5,7 +5,7 @@
 
 Needs: pillow numpy opencv-python-headless
 Writes img/: pNN.jpg, pNN-sm.jpg, pNN-fig.webp, pNN-bg.jpg, pNN-sticker.webp, pNN-cut.webp,
-stickers-K.jpg, stickers-K-flat.jpg, tattoos-arms.jpg, tattoos-sheet.jpg,
+stickers-K.jpg, stickers-K-flat.jpg, tattoos-sheet.jpg, tattoos-sheet-flat.jpg, tattoos-arms.jpg, tattoos-hand.jpg,
 sun.webp + face.webp (hero logo), logo.webp (favicon)
 """
 import json, math, os, random
@@ -226,7 +226,8 @@ def sticker_sheet(cuts, number):
 
 def sheet_mockup(sheet, bg, angle, out):
     size = (1280, 1600)
-    s = sheet.resize((round(1300 * sheet.width / sheet.height), 1300), Image.LANCZOS)
+    k = min(1300 / sheet.height, 1100 / sheet.width)  # tall A5 sticker sheets fill the height, the wide tattoo sheet the width
+    s = sheet.resize((round(sheet.width * k), round(sheet.height * k)), Image.LANCZOS)
     s = warp(gloss(s), angle, 0.025, size)
     canvas = surface(size, bg)
     canvas.alpha_composite(shadow_of(s, 22, 0.7), (24, 34))
@@ -267,7 +268,7 @@ def even_light(im):
     return Image.fromarray(cv2.cvtColor(np.dstack([l, ab + 128]).clip(0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB))
 
 
-def tattoo_sheet(lit, out):
+def tattoo_sheet(lit):
     """Kristine's own sheet design (art/tattoo-sheet.webp): the 12 tiles are redrawn from the evenly lit photos
     on an even grid; her title column (x >= 1700) stays exactly as she made it."""
     sheet = Image.open(f"{ART}/tattoo-sheet.webp").convert("RGB")
@@ -277,17 +278,18 @@ def tattoo_sheet(lit, out):
     for i, pid in enumerate(TATTOO_ORDER):
         tile = ImageOps.fit(lit[pid], (round(w), round(h)), Image.LANCZOS)
         sheet.paste(tile, (round(x0 + i % 4 * (w + gap)), round(y0 + i // 4 * (h + gap))))
-    sheet.save(out, quality=88, optimize=True, progressive=True)
+    return sheet
 
 
-def tattoo_arms(lit, out):
-    """art/arms.jpg (Kristine, her old flash tattoos retouched out) with the paintings printed on her skin.
-    Like her old flash tattoos: the print is multiplied over the skin (takes on its tone, shading and pores),
-    a little see-through, softer colour, and as soft as the phone photo around it."""
-    photo = np.array(Image.open(f"{ART}/arms.jpg").convert("RGB"))
+def tattoo_on_skin(photo, lit, places, out, ink=(0.6, 0.8)):
+    """paintings printed on skin, looking like Kristine's old flash tattoos: the print is multiplied over the skin
+    (takes on its tone, shading, pores and hair), a little see-through, softer colour, as soft as the photo.
+    places: [(painting id, centre x, centre y, height px, rotation deg)] in photo pixels. Saved 4:5, centred.
+    ink: (colour strength, opacity); the soft phone photo of her arms wants less than a sharp studio shot."""
+    photo = np.array(Image.open(photo).convert("RGB"))
     skin = photo.astype(np.float32) / 255
     # ink only lands on skin: not on the tank top strap, the cable or the background
-    smask = cv2.inRange(cv2.cvtColor(photo, cv2.COLOR_RGB2YCrCb), (60, 133, 77), (255, 173, 127))
+    smask = cv2.inRange(cv2.cvtColor(photo, cv2.COLOR_RGB2YCrCb), (60, 133, 77), (255, 180, 127))
     smask = cv2.morphologyEx(smask, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
     smask = cv2.GaussianBlur(smask.astype(np.float32) / 255, (0, 0), 1.0)
     tone = np.median(skin[smask > 0.5], axis=0)  # typical skin colour
@@ -296,16 +298,18 @@ def tattoo_arms(lit, out):
 
     H, W = lum.shape
     res = skin.copy()
-    for pid, cx, cy, h, rot in ARM_TATTOOS:
-        im = Image.blend(lit[pid].convert("L").convert("RGB"), lit[pid], 0.6)
+    for pid, cx, cy, h, rot in places:
+        im = Image.blend(lit[pid].convert("L").convert("RGB"), lit[pid], ink[0])
         t = rounded(fit_h(im, h), max(2, h // 16)).rotate(rot, resample=Image.BICUBIC, expand=True)
         layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         comp(layer, t, cx - t.width / 2, cy - t.height / 2)
         lay = np.array(layer).astype(np.float32) / 255
         col = cv2.GaussianBlur(lay[..., :3], (0, 0), 1.0)
-        a = (cv2.GaussianBlur(lay[..., 3], (0, 0), 1.0) * smask * 0.8)[..., None]
+        a = (cv2.GaussianBlur(lay[..., 3], (0, 0), 1.0) * smask * ink[1])[..., None]
         res = res * (1 - a) + np.clip(col * skin / tone + sheen[..., None], 0, 1) * a
     res = Image.fromarray((res * 255).clip(0, 255).astype(np.uint8))
+    top = (H - W * 5 // 4) // 2
+    res = res.crop((0, top, W, top + W * 5 // 4))
     res.resize((1280, 1600), Image.LANCZOS).save(out, quality=86, optimize=True, progressive=True)
 
 
@@ -351,8 +355,12 @@ def main():
 
     print("tattoos")
     lit = {pid: even_light(Image.open(f"{ART}/{pid}.jpg")) for pid in ids}
-    tattoo_sheet(lit, f"{OUT}/tattoos-sheet.jpg")
-    tattoo_arms(lit, f"{OUT}/tattoos-arms.jpg")
+    sheet = tattoo_sheet(lit)
+    sheet.save(f"{OUT}/tattoos-sheet-flat.jpg", quality=88, optimize=True, progressive=True)
+    sheet_mockup(rounded(sheet, 30), (60, 22, 72), -5, f"{OUT}/tattoos-sheet.jpg")
+    tattoo_on_skin(f"{ART}/arms.jpg", lit, ARM_TATTOOS, f"{OUT}/tattoos-arms.jpg")
+    tattoo_on_skin(f"{ART}/hand.jpg", lit, [("01", 850, 1110, 400, -4), ("02", 690, 1800, 300, -14)],
+                   f"{OUT}/tattoos-hand.jpg", ink=(0.8, 0.88))
     logo()
     print("done")
 
