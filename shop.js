@@ -158,7 +158,7 @@
     el.addEventListener('pointerleave', () => { el.style.setProperty('--mx', 0); el.style.setProperty('--my', 0); });
   });
   const fan = $('#fan');
-  fan.innerHTML = P.map((p, i) => `<img src="img/p${p.id}-sm.jpg" alt="" loading="lazy" style="--i:${i};--mid:${(P.length - 1) / 2}">`).join('');
+  fan.innerHTML = P.map((p, i) => `<img src="img/p${p.id}-sm.jpg" alt="" loading="lazy" style="--i:${i}">`).join('');
   if (P.some((p) => p.sold)) $('[data-add="all-originals"]').disabled = true;
 
   // ---------------------------------------------------------------- prints

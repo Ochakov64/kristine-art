@@ -225,22 +225,22 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; lett
 }
 .card.is-sold .live { filter: saturate(.55); }
 
-/* the whole set: a fan of all paintings */
+/* the whole set: every painting side by side, popping in one after another */
 .all-set {
   display: flex; align-items: center; justify-content: center; gap: clamp(24px, 5vw, 64px); flex-wrap: wrap;
   max-width: 1000px; margin: 0 auto 56px; padding: 28px;
   background: var(--white); border: var(--edge); border-radius: 28px; box-shadow: var(--lift);
 }
-.fan { position: relative; width: 300px; height: 230px; }
+.fan { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; flex: 1 1 480px; max-width: 560px; }
 .fan img {
-  position: absolute; left: 50%; bottom: 0; width: 92px; aspect-ratio: 2 / 3; object-fit: cover;
+  width: 100%; aspect-ratio: 2 / 3; object-fit: cover;
   border: 2px solid var(--navy); border-radius: 8px;
-  transform-origin: 50% 120%;
-  translate: -50% 0;
-  rotate: calc((var(--i) - var(--mid)) * 7deg);
-  transition: rotate .45s var(--pop);
+  opacity: 0; scale: .6;
+  transition: opacity .3s calc(var(--i) * 80ms), scale .45s var(--pop) calc(var(--i) * 80ms), translate .2s;
 }
-.fan:hover img, .all-set.in .fan img { rotate: calc((var(--i) - var(--mid)) * 11deg); }
+.all-set.in .fan img { opacity: 1; scale: 1; }
+.fan img:hover { translate: 0 -6px; }
+@media (max-width: 520px) { .fan { grid-template-columns: repeat(4, 1fr); } }
 .all-set-text h3 { font-size: clamp(2rem, 4vw, 3rem); color: var(--purple); }
 .all-set-text p { margin: 10px 0 16px; }
 
@@ -420,5 +420,5 @@ dialog::backdrop { background: rgba(20, 26, 69, .6); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
   [data-reveal] { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; }
-  .stamps img { scale: 1; }
+  .stamps img, .fan img { opacity: 1; scale: 1; }
 }
