@@ -8,22 +8,17 @@ Writes img/: pNN.jpg, pNN-sm.jpg, pNN-fig.webp, pNN-bg.jpg, pNN-sticker.webp, pN
 stickers-K.jpg, stickers-K-flat.jpg, tattoos-sheet.jpg, tattoos-sheet-flat.jpg, tattoos-arms.jpg, tattoos-hand.jpg,
 sun.webp + face.webp (hero logo), logo.webp (favicon)
 """
-import json, math, os, random
+import json, math, os
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART, OUT = f"{ROOT}/art", f"{ROOT}/img"
-DISPLAY = f"{ROOT}/tools/fonts/BagelFatOne-Regular.ttf"
-BOLD = f"{ROOT}/tools/fonts/Poppins-Bold.ttf"
 
-# palette sampled from the paintings (+ pink / navy accents)
-PURPLE, DEEP, LIME, GREEN = (122, 45, 140), (11, 59, 52), (200, 236, 26), (63, 174, 69)
-PINK, YELLOW, NAVY, LILAC = (255, 79, 163), (246, 239, 74), (20, 26, 69), (241, 228, 246)
+NAVY = (20, 26, 69)  # the site's navy, behind sticker sheet 1
 
-random.seed(26)
 
 
 def comp(base, layer, x, y):
@@ -156,14 +151,6 @@ def surface(size, color, noise=6):
     return Image.fromarray(arr.clip(0, 255).astype(np.uint8)).convert("RGBA")
 
 
-def text_img(text, font, fill, stroke=0, stroke_fill=None):
-    bb = ImageDraw.Draw(Image.new("L", (1, 1))).textbbox((0, 0), text, font=font, stroke_width=stroke)
-    im = Image.new("RGBA", (bb[2] - bb[0] + 4, bb[3] - bb[1] + 4), (0, 0, 0, 0))
-    ImageDraw.Draw(im).text((2 - bb[0], 2 - bb[1]), text, font=font, fill=fill,
-                            stroke_width=stroke, stroke_fill=stroke_fill)
-    return im
-
-
 # ---------------------------------------------------------------- per painting
 def build_painting(pid):
     rgb = Image.open(f"{ART}/{pid}.jpg").convert("RGB")
@@ -183,45 +170,43 @@ def build_painting(pid):
     sticker, _ = die_cut(cut, 640, 20)
     sticker.save(f"{OUT}/p{pid}-sticker.webp", quality=86)
     fit_h(cut, 360).save(f"{OUT}/p{pid}-cut.webp", quality=84)
-    return cut
 
 
-# ---------------------------------------------------------------- sticker sheet (A5 @ 300dpi)
-def sticker_sheet(cuts, number):
-    W, H, band, foot = 1748, 2480, 250, 215
-    sheet = Image.new("RGBA", (W, H), LILAC + (255,))
-    d = ImageDraw.Draw(sheet)
-    dot = tuple(c - 14 for c in LILAC)
-    for y in range(0, H, 24):
-        for x in range((y // 24 % 2) * 12, W, 24):
-            d.ellipse((x - 3, y - 3, x + 3, y + 3), fill=dot)
-    d.rectangle((0, 0, band, H), fill=LIME)
-    d.rectangle((band, H - foot, W, H), fill=PINK)
-
-    side = text_img("KRISTINE '26", ImageFont.truetype(DISPLAY, 300), PINK, 10, PURPLE).rotate(90, expand=True)
-    side = fit_h(side, min(side.height, H - 160))
-    comp(sheet, side, (band - side.width) / 2, (H - side.height) / 2)
-    foot_txt = text_img(f"STICKER SHEET 0{number}  ·  BY KRISTINE STEFANIJA", ImageFont.truetype(DISPLAY, 82), YELLOW, 5, PURPLE)
-    if foot_txt.width > W - band - 80:
-        foot_txt = foot_txt.resize((W - band - 80, round(foot_txt.height * (W - band - 80) / foot_txt.width)), Image.LANCZOS)
-    comp(sheet, foot_txt, band + (W - band - foot_txt.width) / 2, H - foot + (foot - foot_txt.height) / 2)
-
-    cells = [(0, 0), (1, 0), (0, 1), (1, 1)]
-    cw, ch = (W - band - 90) / 2, (H - foot - 90) / 2
-    cut_line = tuple(c - 40 for c in LILAC)
-    for cut, (cx, cy) in zip(cuts, cells):
-        h = round(min(ch * 0.8, cw * 0.86 * cut.height / cut.width))
-        st, b = die_cut(cut, h, 30)
-        ring = cv2.dilate(b, np.ones((7, 7), np.uint8))
-        line = Image.new("RGBA", st.size, cut_line + (0,))
-        line.putalpha(Image.fromarray(ring))
-        st = Image.alpha_composite(line, st)
-        st = st.rotate(random.uniform(-7, 7), resample=Image.BICUBIC, expand=True)
-        x = band + 45 + cx * cw + (cw - st.width) / 2 + random.uniform(-20, 20)
-        y = 45 + cy * ch + (ch - st.height) / 2 + random.uniform(-20, 20)
-        comp(sheet, shadow_of(st, 8, 0.18), x + 2, y + 8)
-        comp(sheet, st, x, y)
-    return rounded(sheet, 56)
+# ---------------------------------------------------------------- sticker sheets: Kristine's own designs
+def sticker_sheet(number):
+    """art/sticker-sheet-N.webp: her design, 4 stickers + title on a flat colour. Each sticker gets the white die-cut
+    border, faint cut line and soft shadow of a printed sticker. Her stickers sit only ~13 px apart, so each is
+    shrunk 6% about its own centre to give the borders room; the title stays exactly where she put it."""
+    im = Image.open(f"{ART}/sticker-sheet-{number}.webp").convert("RGB")
+    a = np.array(im)
+    bg = a[5:40, 5:40].reshape(-1, 3).mean(0)  # her flat background colour
+    m = (np.abs(a.astype(int) - bg).sum(2) > 60).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    title = np.isin(lab, [i for i in range(1, n) if st[i, cv2.CC_STAT_TOP] + st[i, cv2.CC_STAT_HEIGHT] < 215])
+    title[:201] |= m[:201] > 0  # her subtitle ends at y 200; on sheet 2 its "j" touches the sun on painting 08
+    m[title] = 0
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    big = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 50000]  # the 4 stickers
+    # every other piece (a loose sun ray, a hair strand) belongs to the nearest sticker
+    near = np.stack([cv2.distanceTransform((lab != i).astype(np.uint8), cv2.DIST_L2, 5) for i in big])
+    owner = np.array(big)[near.argmin(0)]
+    sheet = Image.new("RGBA", im.size, tuple(round(c) for c in bg) + (255,))
+    cut_line = tuple(max(round(c) - 40, 0) for c in bg) + (0,)
+    for i in big:
+        part = (m > 0) & (owner == i)
+        part = cv2.GaussianBlur(cv2.erode(part.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 0.8)
+        ys, xs = np.nonzero(part > 0.05)
+        cut = with_alpha(im, (part * 255).astype(np.uint8)).crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+        sticker, b = die_cut(cut, round(cut.height * 0.94), 14)
+        line = Image.new("RGBA", sticker.size, cut_line)
+        line.putalpha(Image.fromarray(cv2.dilate(b, np.ones((5, 5), np.uint8))))
+        sticker = Image.alpha_composite(line, sticker)
+        x = (xs.min() + xs.max()) / 2 - sticker.width / 2
+        y = (ys.min() + ys.max()) / 2 - sticker.height / 2
+        comp(sheet, shadow_of(sticker, 8, 0.22), x + 2, y + 8)
+        comp(sheet, sticker, x, y)
+    sheet.paste(im, mask=Image.fromarray(title.astype(np.uint8) * 255))  # her title on top
+    return rounded(sheet, 40)
 
 
 def sheet_mockup(sheet, bg, angle, out):
@@ -340,19 +325,14 @@ def main():
     missing = [p["id"] for p in catalog["paintings"] if p["id"] not in ids]
     if missing:
         print("missing art/<id>.jpg for:", missing)
-    cuts = {}
     for pid in ids:
         print("painting", pid)
-        cuts[pid] = build_painting(pid)
-    pool = list(cuts.values())
-
-    def pick(pid, i):  # ponytail: preview fallback while some paintings are not uploaded yet
-        return cuts.get(pid) or pool[i % len(pool)]
+        build_painting(pid)
 
     sheet_bgs = [NAVY, (60, 22, 72), (8, 44, 40)]
     for n, sh in enumerate(catalog["stickerSheets"], 1):
         print("sticker sheet", n)
-        sheet = sticker_sheet([pick(pid, n + i) for i, pid in enumerate(sh["paintings"])], n)
+        sheet = sticker_sheet(n)
         sheet_mockup(sheet, sheet_bgs[(n - 1) % 3], [-8, 6, -4][(n - 1) % 3], f"{OUT}/stickers-{n}.jpg")
         sheet_flat(sheet, (250, 250, 244), f"{OUT}/stickers-{n}-flat.jpg")
 

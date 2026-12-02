@@ -253,7 +253,6 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; lett
 }
 .print-card img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; }
 .print-card:hover { rotate: 0deg; translate: 0 -8px; box-shadow: 10px 12px 0 var(--navy); }
-.card-sub { font-size: .9rem; }
 
 /* stickers: slapped on when they scroll in */
 .sticker-card .shot {

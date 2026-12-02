@@ -168,7 +168,6 @@
         <img src="img/p${p.id}-sm.jpg" alt="${p.title}, print" loading="lazy">
       </button>
       <div class="card-row"><h3>${p.title}</h3><span>from ${money(C.prices.printPostcard)}</span></div>
-      <span class="card-sub">Postcard · 3.9 × 5.9 in<br>Full size · 11.8 × 17.7 in</span>
     </div>`).join('');
 
   // ---------------------------------------------------------------- stickers
