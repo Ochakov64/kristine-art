@@ -250,6 +250,7 @@
   // ---------------------------------------------------------------- hello video (click the photo in the sun)
   const hello = $('#hello'), helloVid = hello.querySelector('video');
   $('[data-hello]').addEventListener('click', () => {
+    $('.say-hi')?.remove(); // hint has done its job
     hello.showModal();
     helloVid.currentTime = 0;
     helloVid.play().catch(() => {}); // blocked autoplay just leaves the play button showing
