@@ -147,6 +147,7 @@
         ${p.sold ? '<span class="sold-tag">Sold</span>' : ''}
       </button>
       <div class="card-row"><h3>${p.title}</h3><span>${p.sold ? 'Sold' : money(C.prices.original)}</span></div>
+      ${p.sold ? '' : '<span class="card-sub">Shipping included</span>'}
       <button class="btn" type="button" data-add="original:${p.id}" ${p.sold ? 'disabled' : ''}>${p.sold ? 'Sold' : 'Add to cart'}</button>
     </article>`).join('');
   if (!calm) document.querySelectorAll('.live').forEach((el) => {
@@ -168,7 +169,7 @@
         <img src="img/p${p.id}-sm.jpg" alt="${p.title}, print" loading="lazy">
       </button>
       <div class="card-row"><h3>${p.title}</h3><span>from ${money(C.prices.printPostcard)}</span></div>
-      <span class="card-sub">Postcard · 3.9 × 5.9 in<br>Full size · 11.8 × 17.7 in</span>
+      <span class="card-sub">Postcard · 3.9 × 5.9 in<br>Full size · 11.8 × 17.7 in<br>Shipping included</span>
     </div>`).join('');
 
   // ---------------------------------------------------------------- stickers
@@ -178,6 +179,7 @@
         <img src="img/stickers-${s.id}.jpg" alt="${s.title}: A5 sheet with 4 stickers of the paintings" loading="lazy">
       </button>
       <div class="card-row"><h3>${s.title}</h3><span>${money(C.prices.stickerSheet)}</span></div>
+      <span class="card-sub">Shipping included</span>
       <button class="btn" type="button" data-add="sticker:${s.id}">Add to cart</button>
     </article>`).join('');
 
@@ -203,13 +205,13 @@
         <p class="price">${p.sold ? 'Sold' : money(C.prices.original)}</p>
         <p class="desc">Original painting. One of one.</p>
         <button class="btn" type="button" data-add="original:${id}" ${p.sold ? 'disabled' : ''}>${p.sold ? 'Sold' : 'Add to cart'}</button>
-        <ul class="facts"><li>30 × 45 cm</li><li>Signed, Kristine ’26</li><li>Shipping included</li></ul></div>`;
+        <ul class="facts"><li>30 × 45 cm</li><li>Signed, Kristine ’26</li></ul></div>`;
     } else if (kind === 'all-originals') {
       html = gallery(P.map((x) => `img/p${x.id}.jpg`), 'All original paintings') + `<div class="info"><h2 id="modal-title">The whole set</h2>
         <p class="price">${money(C.prices.allOriginals)}</p>
         <p class="desc">All ${P.length} original paintings, 30 × 45 cm each.</p>
         <button class="btn" type="button" data-add="all-originals" ${P.some((x) => x.sold) ? 'disabled' : ''}>Add the set to cart</button>
-        <ul class="facts"><li>${P.length} paintings, one of one</li><li>Shipping included</li></ul></div>`;
+        <ul class="facts"><li>${P.length} paintings, one of one</li></ul></div>`;
     } else if (kind === 'print') {
       const box = (w, h) => `<span class="size-box"><span style="width:${w}px;height:${h}px"></span></span>`;
       html = gallery([`img/p${id}.jpg`], `${p.title}, print`) + `<div class="info"><h2 id="modal-title">${p.title}</h2>
@@ -219,20 +221,20 @@
           <label class="size"><input type="radio" name="size" value="full">${box(46, 69)}<b>Full size</b><small>30 × 45 cm<br>11.8 × 17.7 in<br>${money(C.prices.printFull)}</small></label>
         </fieldset>
         <div class="buy-row">${qtyPicker}<button class="btn" type="button" id="add-print" data-id="${id}">Add to cart</button></div>
-        <ul class="facts"><li>Print of the original painting</li><li>Shipping included</li></ul></div>`;
+        <ul class="facts"><li>Print of the original painting</li></ul></div>`;
     } else if (kind === 'sticker') {
       const s = C.stickerSheets.find((x) => x.id === id);
       html = gallery([`img/stickers-${id}.jpg`, `img/stickers-${id}-flat.jpg`], `${s.title}: A5 sheet with 4 stickers`) + `<div class="info"><h2 id="modal-title">${s.title}</h2>
         <p class="price">${money(C.prices.stickerSheet)}</p>
         <p class="desc">A5 glossy sticker sheet with 4 stickers of the paintings.</p>
         <div class="buy-row">${qtyPicker}<button class="btn" type="button" data-add-qty="sticker:${id}">Add to cart</button></div>
-        <ul class="facts"><li>A5, 14.8 × 21 cm</li><li>4 stickers</li><li>Shipping included</li></ul></div>`;
+        <ul class="facts"><li>A5, 14.8 × 21 cm</li><li>4 stickers</li></ul></div>`;
     } else if (kind === 'tattoos') {
       html = gallery(['img/tattoos-arms.jpg', 'img/tattoos-sheet.jpg', 'img/tattoos-hand.jpg', 'img/tattoos-sheet-flat.jpg'], 'Temporary tattoos of the paintings on Kristine\'s arms') + `<div class="info"><h2 id="modal-title">Temporary tattoos</h2>
         <p class="price">${money(C.prices.tattooPack)}</p>
         <p class="desc">A pack of 12 temporary tattoos of the paintings.</p>
         <div class="buy-row">${qtyPicker}<button class="btn" type="button" data-add-qty="tattoos">Add to cart</button></div>
-        <ul class="facts"><li>12 tattoos per pack</li><li>Shipping included</li></ul></div>`;
+        <ul class="facts"><li>12 tattoos per pack</li></ul></div>`;
     } else return;
     $('#modal-body').innerHTML = html;
     modal.showModal();

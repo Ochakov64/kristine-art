@@ -382,8 +382,7 @@ dialog::backdrop { background: rgba(20, 26, 69, .6); }
 .cart-lines .remove { font-size: .8rem; text-decoration: underline; margin-top: 6px; display: block; }
 .cart-empty { padding: 30px 0; text-align: center; font-weight: 600; }
 .drawer-foot { padding: 20px; border-top: var(--edge); background: var(--white); }
-.cart-total { display: flex; justify-content: space-between; font-size: 1.2rem; }
-.cart-note { font-size: .85rem; margin: 4px 0 14px; }
+.cart-total { display: flex; justify-content: space-between; font-size: 1.2rem; margin-bottom: 14px; }
 .cart-error { background: var(--pink-soft); border: 2px solid var(--pink); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-weight: 600; font-size: .9rem; }
 
 .toast {
