@@ -92,6 +92,8 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; lett
 .sun-rays { animation: spin 30s linear infinite; }
 .sun-rays img { animation: spin 1.6s linear infinite paused; filter: drop-shadow(0 0 18px rgba(20, 26, 69, .35)); }
 .sun:hover .sun-rays img { animation-play-state: running; }
+.face-btn { position: absolute; inset: 29.5%; border-radius: 50%; } /* ponytail: the photo circle spans 29.5%-70.5% of face.webp */
+.face-btn:focus-visible { outline: 4px solid var(--lime); outline-offset: 4px; }
 .float {
   position: absolute; left: var(--x); top: var(--y);
   width: var(--w, clamp(90px, 13vw, 150px));
@@ -321,6 +323,10 @@ dialog::backdrop { background: rgba(20, 26, 69, .6); }
   padding: clamp(16px, 3vw, 32px);
 }
 .modal[open] { animation: rise .35s var(--pop); }
+.video-pop { margin: auto; padding: 0; overflow: hidden; background: var(--navy); border: var(--edge); border-radius: 26px; box-shadow: var(--lift); }
+.video-pop[open] { animation: rise .35s var(--pop); }
+.video-pop > .x { position: absolute; top: 12px; right: 12px; z-index: 2; background: var(--lime); color: var(--navy); }
+.video-pop video { display: block; width: min(calc(100vw - 30px), 45dvh); aspect-ratio: 9 / 16; }
 .modal > .x { position: absolute; top: 12px; right: 12px; z-index: 2; }
 .modal-body { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(16px, 3vw, 36px); align-items: start; }
 .gallery-main { width: 100%; border: var(--edge); border-radius: 16px; background: var(--white); max-height: 70dvh; object-fit: contain; }

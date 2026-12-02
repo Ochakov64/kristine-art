@@ -247,6 +247,16 @@
   });
   drawer.addEventListener('click', (e) => { if (e.target === drawer) drawer.close(); });
 
+  // ---------------------------------------------------------------- hello video (click the photo in the sun)
+  const hello = $('#hello'), helloVid = hello.querySelector('video');
+  $('[data-hello]').addEventListener('click', () => {
+    hello.showModal();
+    helloVid.currentTime = 0;
+    helloVid.play().catch(() => {}); // blocked autoplay just leaves the play button showing
+  });
+  hello.addEventListener('click', (e) => { if (e.target === hello) hello.close(); });
+  hello.addEventListener('close', () => helloVid.pause());
+
   // ---------------------------------------------------------------- scroll reveal
   const io = new IntersectionObserver((entries) => entries.forEach((en) => {
     if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
