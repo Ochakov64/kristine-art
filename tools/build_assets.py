@@ -5,7 +5,8 @@
 
 Needs: pillow numpy opencv-python-headless rembg  (u2net model downloads on first run).
 Writes img/: pNN.jpg, pNN-sm.jpg, pNN-fig.webp, pNN-bg.jpg, pNN-sticker.webp, pNN-cut.webp,
-stickers-K.jpg, stickers-K-flat.jpg, tattoos-hand.jpg, tattoos-sheet.jpg, logo.webp
+stickers-K.jpg, stickers-K-flat.jpg, tattoos-hand.jpg, tattoos-sheet.jpg,
+sun.webp + face.webp (hero logo), logo.webp (favicon)
 """
 import json, math, os, random
 
@@ -335,15 +336,19 @@ def tattoo_on_skin(photo, cuts, places, out):
 
 # ---------------------------------------------------------------- logo
 def logo():
-    im = Image.open(f"{ROOT}/logo.png").convert("RGB")
-    arr = np.array(im).astype(np.int16)
-    near = (np.abs(arr - [255, 254, 234]).max(axis=2) < 14).astype(np.uint8)
-    ff = np.zeros((near.shape[0] + 2, near.shape[1] + 2), np.uint8)
-    cv2.floodFill(near, ff, (0, 0), 2)  # only the cream connected to the border
-    alpha = np.where(near == 2, 0, 255).astype(np.uint8)
-    alpha = cv2.GaussianBlur(alpha, (0, 0), 1.2)
-    out = with_alpha(im, alpha)
-    out.resize((900, 900), Image.LANCZOS).save(f"{OUT}/logo.webp", quality=90)
+    """Hero logo from art/sun.webp + art/photo.webp (same 2000 px canvas, transparent).
+    The sun spins behind the still photo, so both are cropped to one square centred on the photo."""
+    sun = Image.open(f"{ART}/sun.webp").convert("RGBA")
+    face = Image.open(f"{ART}/photo.webp").convert("RGBA")
+    ys, xs = np.nonzero(np.array(face)[..., 3] > 128)
+    cx, cy = round(xs.mean()), round(ys.mean())
+    ys, xs = np.nonzero(np.array(sun)[..., 3] > 0)
+    r = int(np.hypot(xs - cx, ys - cy).max()) + 4  # circle the rays sweep, so spinning never clips them
+    box = (cx - r, cy - r, cx + r, cy + r)  # PIL pads outside the canvas with transparency
+    sun, face = sun.crop(box), face.crop(box)
+    sun.resize((1000, 1000), Image.LANCZOS).save(f"{OUT}/sun.webp", quality=88)
+    face.resize((1000, 1000), Image.LANCZOS).save(f"{OUT}/face.webp", quality=90)
+    Image.alpha_composite(sun, face).resize((192, 192), Image.LANCZOS).save(f"{OUT}/logo.webp", quality=90)
 
 
 def main():
