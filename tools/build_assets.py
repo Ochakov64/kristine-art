@@ -65,8 +65,17 @@ def color_mask(rgb, hue_min=125):
 CUT_HUE = {"06": 112, "07": 112}  # navy/violet strokes and dots on these canvases count as background too
 
 
+# corners (x0, y0, x1, y1 as fractions) cleared from the cut-out: 11's dark signature only half-survives the cut
+ERASE = {"11": (0, 0, 0.47, 0.06)}
+
+
 def figure_mask(rgb, pid=""):
-    return color_mask(rgb, CUT_HUE.get(pid, 125))
+    m = color_mask(rgb, CUT_HUE.get(pid, 125))
+    if pid in ERASE:
+        x0, y0, x1, y1 = ERASE[pid]
+        h, w = m.shape
+        m[round(y0 * h):round(y1 * h), round(x0 * w):round(x1 * w)] = 0
+    return m
 
 
 def with_alpha(rgb, mask):
@@ -157,36 +166,9 @@ def text_img(text, font, fill, stroke=0, stroke_fill=None):
     return im
 
 
-# ---------------------------------------------------------------- photo fixes (source files stay untouched)
-def brighten(rgb, gamma=0.72, chroma=1.25):
-    """lift midtones + colour of a photo taken in low light"""
-    lab = cv2.cvtColor(np.array(rgb), cv2.COLOR_RGB2LAB).astype(np.float32)
-    lab[..., 0] = 255 * (lab[..., 0] / 255) ** gamma
-    lab[..., 1:] = 128 + (lab[..., 1:] - 128) * chroma
-    return Image.fromarray(cv2.cvtColor(lab.clip(0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB))
-
-
-def deglare(rgb, strength=0.85):
-    """tone down light reflecting off glossy paint: bright colourless specks inside big dark areas (hair)"""
-    a = np.array(rgb)
-    hsv = cv2.cvtColor(a, cv2.COLOR_RGB2HSV).astype(np.float32)
-    s, v = hsv[..., 1], hsv[..., 2]
-    medv = cv2.medianBlur(v.astype(np.uint8), 31).astype(np.float32)
-    n, lab, st, _ = cv2.connectedComponentsWithStats((medv < 80).astype(np.uint8), connectivity=8)
-    big = np.isin(lab, [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 0.02 * v.size])  # not the eyes
-    w = np.clip((v - medv - 12) / 30, 0, 1) * np.clip((150 - s) / 60, 0, 1) * big * strength
-    w = cv2.GaussianBlur(cv2.dilate(w, np.ones((3, 3), np.uint8)), (0, 0), 0.8)[..., None]
-    return Image.fromarray((a * (1 - w) + cv2.medianBlur(a, 15) * w).astype(np.uint8))
-
-
-FIXES = {"08": deglare, "12": brighten}  # 08: light glare on the hair · 12: photographed in low light
-
-
 # ---------------------------------------------------------------- per painting
 def build_painting(pid):
     rgb = Image.open(f"{ART}/{pid}.jpg").convert("RGB")
-    if pid in FIXES:
-        rgb = FIXES[pid](rgb)
     fit_h(rgb, min(1500, rgb.height)).save(f"{OUT}/p{pid}.jpg", quality=84, optimize=True, progressive=True)
     sm = fit_h(rgb, 750)
     sm.save(f"{OUT}/p{pid}-sm.jpg", quality=82, optimize=True, progressive=True)
