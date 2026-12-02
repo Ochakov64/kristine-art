@@ -110,6 +110,10 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; lett
   transition: scale .25s var(--pop);
 }
 .float:hover img { scale: 1.08; animation-play-state: paused; }
+.float { touch-action: none; user-select: none; cursor: grab; }
+.float.placed { translate: none; } /* a sticker someone moved stays exactly where it was dropped */
+.float.dragging { cursor: grabbing; transition: none; }
+.float.dragging img { scale: 1.14; animation-play-state: paused; filter: drop-shadow(10px 16px 0 rgba(20, 26, 69, .3)); }
 .float.pop img { animation: pop .55s var(--pop); }
 .click-me {
   position: absolute; left: calc(100% + 6px); top: 40%;

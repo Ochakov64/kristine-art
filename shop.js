@@ -96,13 +96,37 @@
     stage.append(b);
   });
   next = spots.length;
+  let drag = null, moved = false, z = 3;
   stage.addEventListener('click', (e) => {
     const b = e.target.closest('.float');
-    if (!b) return;
+    if (!b || moved) return; // a drag is not a click
     b.querySelector('.click-me')?.remove();
     b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
     setTimeout(() => { b.querySelector('img').src = `img/p${P[next++ % P.length].id}-sticker.webp`; }, 160);
   });
+  // drag stickers anywhere inside the hero; a press that barely moves stays a click (shuffle)
+  const heroBox = $('.hero');
+  stage.addEventListener('dragstart', (e) => e.preventDefault()); // no ghost-image drag of the <img>
+  stage.addEventListener('pointerdown', (e) => {
+    moved = false;
+    const b = e.target.closest('.float');
+    if (!b || e.button) return;
+    const r = b.getBoundingClientRect();
+    drag = { b, dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY };
+    b.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!drag || (!moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6)) return;
+    const { b } = drag, s = stage.getBoundingClientRect(), h = heroBox.getBoundingClientRect();
+    if (!moved) { moved = true; b.classList.add('dragging', 'placed'); b.style.zIndex = ++z; }
+    const x = Math.min(Math.max(e.clientX - drag.dx, h.left), h.right - b.offsetWidth) - s.left;
+    const y = Math.min(Math.max(e.clientY - drag.dy, h.top), h.bottom - b.offsetHeight) - s.top;
+    b.style.setProperty('--x', `${(x / s.width * 100).toFixed(2)}%`);
+    b.style.setProperty('--y', `${(y / s.height * 100).toFixed(2)}%`);
+  });
+  const drop = () => { drag?.b.classList.remove('dragging'); drag = null; };
+  stage.addEventListener('pointerup', drop);
+  stage.addEventListener('pointercancel', drop);
   if (!calm) {
     const hero = $('.hero');
     hero.addEventListener('pointermove', (e) => {
