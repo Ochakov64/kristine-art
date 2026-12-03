@@ -277,6 +277,9 @@
         <ul class="facts"><li>12 tattoos per pack</li><li>Shipping included</li></ul></div>`;
     } else return;
     if (p && (kind === 'original' || kind === 'print')) html += storyBox(p);
+    // stickers: the 4 ladies on that sheet; tattoos: all 12 (the pack has every painting)
+    if (kind === 'sticker') html += C.stickerSheets.find((x) => x.id === id).paintings.map((pid) => storyBox(P.find((x) => x.id === pid))).join('');
+    if (kind === 'tattoos') html += P.map(storyBox).join('');
     $('#modal-body').innerHTML = html;
     modal.showModal();
   }
