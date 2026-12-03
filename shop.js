@@ -165,7 +165,7 @@
 
   // ---------------------------------------------------------------- limited edition prints + postcards
   // limited edition print as it hangs: green frame, off-white mat, edition number bottom left, her signature bottom right
-  const framed = (src, alt) => `<div class="framed"><div class="mat"><img src="${src}" alt="${alt}"><div class="mat-note"><span class="num">1/11</span><span class="sig">KRISTINE</span></div></div></div>`;
+  const framed = (src, alt) => `<div class="framed"><div class="mat"><img src="${src}" alt="${alt}"><div class="mat-note"><span class="num">1/11</span><img class="sig" src="img/signature.png" alt="Signed Kristine Stefanija"></div></div></div>`;
   const printGrid = (size, price, label) => P.map((p, i) => `
     <div class="card print-card-wrap" data-reveal style="--delay:${(i % 4) * 0.09}s">
       <button class="print-card${size === 'full' ? ' is-framed' : ''}" type="button" data-open="print:${p.id}:${size}" style="--r:${rand(-3, 3).toFixed(1)}deg" aria-label="View the ${label} of ${p.title}">

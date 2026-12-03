@@ -447,10 +447,10 @@ dialog::backdrop { background: rgba(20, 26, 69, .6); }
   box-shadow: inset 0 0 0 3px #53bd7c, inset 0 0 0 5px #1a6b3c, 0 14px 28px rgba(20, 26, 69, .22);
 }
 .mat { background: #f8f5ec; padding: 9% 9% 4%; box-shadow: inset 0 0 6px rgba(0, 0, 0, .18); }
-.mat img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; border: 0; border-radius: 0; max-height: none; }
+.mat > img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; border: 0; border-radius: 0; max-height: none; }
 .mat-note { display: flex; justify-content: space-between; align-items: baseline; margin-top: 3%; font-size: .62rem; color: #6b6b6b; }
 .mat-note .num { font-family: var(--body); }
-.mat-note .sig { font-family: "Caveat", cursive; font-weight: 600; font-size: 1.15em; letter-spacing: .08em; color: #3a3a4a; }
+.mat-note .sig { width: 46%; height: auto; } /* her own handwritten signature (img/signature.png) */
 .print-card.is-framed { padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; }
 .print-card.is-framed:hover { box-shadow: none; }
 .print-card.is-framed:hover .framed { box-shadow: inset 0 0 0 3px #53bd7c, inset 0 0 0 5px #1a6b3c, 0 20px 34px rgba(20, 26, 69, .3); }
