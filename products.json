@@ -111,17 +111,17 @@
     },
     {
       "id": "05",
-      "title": "Isolda 05",
+      "title": "Celia 05",
       "sold": false,
-      "story": "She loves to smoke, drink and lives of the profits and fame she got from knitting a red riding hood for her daughter, who’s always somewhere in the woods. Isolda lives vicariously through her, but also enjoys her solitude and 60s French music.",
+      "story": "They say ‘You become the company you keep’ After marrying the love of her life and accidental hero Mike Wazowski, Celia quit her receptionist job and started her own fashion brand, making gloves and dresses out of recycled snake skin. She loves it and we couldn’t be any happier for her.",
       "doodles": [
-        "yarn",
-        "needles",
-        "tree",
-        "record",
-        "wine",
-        "smoke",
-        "moon"
+        "snake",
+        "glove",
+        "dress",
+        "eye",
+        "heart",
+        "scissors",
+        "ring"
       ],
       "colors": {
         "fills": [
@@ -136,17 +136,17 @@
     },
     {
       "id": "06",
-      "title": "Celia 06",
+      "title": "Isolda 06",
       "sold": false,
-      "story": "They say ‘You become the company you keep’ After marrying the love of her life and accidental hero Mike Wazowski, Celia quit her receptionist job and started her own fashion brand, making gloves and dresses out of recycled snake skin. She loves it and we couldn’t be any happier for her.",
+      "story": "She loves to smoke, drink and lives of the profits and fame she got from knitting a red riding hood for her daughter, who’s always somewhere in the woods. Isolda lives vicariously through her, but also enjoys her solitude and 60s French music.",
       "doodles": [
-        "snake",
-        "glove",
-        "dress",
-        "eye",
-        "heart",
-        "scissors",
-        "ring"
+        "yarn",
+        "needles",
+        "tree",
+        "record",
+        "wine",
+        "smoke",
+        "moon"
       ],
       "colors": {
         "fills": [
