@@ -29,7 +29,6 @@ function pictureFor(name) {
 
 const money = (c) => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0 });
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const P = "font-family: 'Poppins', sans-serif; color: #1E7FFF;";
 
 // Stripe shipping details -> printable lines (country spelled out)
 function addressLines(ship) {
@@ -40,37 +39,44 @@ function addressLines(ship) {
 }
 
 // items: [{ name, quantity, amount }] (amount = line total in cents); ship: Stripe shipping details or null
+// In the website's colours: purple card, her lime signature on top, lime heading, white text (like the art drop email)
 function orderEmail({ items, total, ship }) {
+  const F = "font-family: 'Poppins', Arial, sans-serif;";
+  const W = `${F} color: #ffffff;`;
+  const LINE = 'border-top: 2px solid #c8ec1a;';
   const rows = items.map((it) => {
     const pic = pictureFor(it.name);
     return `<tr>
-      <td style="padding: 10px 0; width: 64px; vertical-align: middle;">${pic ? `<img src="${pic}" width="52" alt="" style="display: block; border-radius: 6px; border: 2px solid #1E7FFF;">` : ''}</td>
-      <td style="${P} font-weight: 700; font-size: 14px; line-height: 1.4; padding: 10px 8px; text-align: left; vertical-align: middle;">${esc(it.name)}${it.quantity > 1 ? ` × ${it.quantity}` : ''}</td>
-      <td style="${P} font-weight: 700; font-size: 14px; padding: 10px 0; text-align: right; vertical-align: middle; white-space: nowrap;">${money(it.amount)}</td></tr>`;
+      <td style="padding: 10px 0; width: 64px; vertical-align: middle;">${pic ? `<img src="${pic}" width="52" alt="" style="display: block; border-radius: 6px; border: 2px solid #c8ec1a;">` : ''}</td>
+      <td style="${W} font-weight: 700; font-size: 14px; line-height: 1.4; padding: 10px 8px; text-align: left; vertical-align: middle;">${esc(it.name)}${it.quantity > 1 ? ` × ${it.quantity}` : ''}</td>
+      <td style="${W} font-weight: 700; font-size: 14px; padding: 10px 0; text-align: right; vertical-align: middle; white-space: nowrap;">${money(it.amount)}</td></tr>`;
   }).join('');
   const address = addressLines(ship).map(esc).join('<br>');
   return `<!DOCTYPE html>
 <html>
-<body style="background-color: #fffeea; margin: 0; padding: 20px;">
-  <div style="max-width: 600px; margin: 0 auto; background-color: #fffeea; padding: 40px 20px; text-align: center;">
-    <div style="font-size: 24px; margin: 10px 0;">🧿 🧿 🧿</div>
-    <h2 style="${P} font-weight: 700; font-size: 28px; margin: 20px 0; text-transform: uppercase;">THANK YOU FOR YOUR ORDER!</h2>
-    <p style="${P} font-weight: 700; font-size: 16px; line-height: 1.6; margin: 20px 0;">Hi legend, thank you so much for supporting my art.</p>
-    <p style="${P} font-weight: 700; font-size: 16px; line-height: 1.6; margin: 20px 0;">I’m excited to share a part of my green lady world with you. I’ll pack your order with love and send it your way.</p>
-    <table role="presentation" cellpadding="0" cellspacing="0" style="width: 100%; max-width: 440px; margin: 30px auto 0; border-top: 2px solid #1E7FFF; border-collapse: collapse;">
+<body style="margin: 0; padding: 0; background: #ffffff;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: #ffffff;"><tr><td align="center" style="padding: 20px 12px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 560px; background: #7a2d8c; border-radius: 28px;"><tr><td align="center" style="padding: 40px 24px; text-align: center;">
+    <img src="${SITE}/img/email/drop-signature.png" width="210" alt="Kristine Stefanija" style="display: block; margin: 0 auto; width: 210px; max-width: 70%; height: auto; border: 0;">
+    <div style="font-size: 24px; margin: 26px 0 10px;">🧿 🧿 🧿</div>
+    <h2 style="${F} color: #c8ec1a; font-weight: 700; font-size: 28px; line-height: 1.2; margin: 16px 0 20px; text-transform: uppercase;">THANK YOU FOR YOUR ORDER!</h2>
+    <p style="${W} font-weight: 700; font-size: 16px; line-height: 1.6; margin: 20px 0;">Hi legend, thank you so much for supporting my art.</p>
+    <p style="${W} font-weight: 700; font-size: 16px; line-height: 1.6; margin: 20px 0;">I’m excited to share a part of my green lady world with you. I’ll pack your order with love and send it your way.</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" style="width: 100%; max-width: 440px; margin: 30px auto 0; ${LINE} border-collapse: collapse;">
       ${rows}
-      <tr><td></td><td style="${P} font-size: 14px; padding: 10px 8px; text-align: left; border-top: 2px solid #1E7FFF;">Shipping</td>
-        <td style="${P} font-size: 14px; padding: 10px 0; text-align: right; border-top: 2px solid #1E7FFF;">Free</td></tr>
-      <tr><td></td><td style="${P} font-weight: 700; font-size: 16px; padding: 4px 8px 12px; text-align: left;">Total</td>
-        <td style="${P} font-weight: 700; font-size: 16px; padding: 4px 0 12px; text-align: right;">${money(total)}</td></tr>
+      <tr><td></td><td style="${W} font-size: 14px; padding: 10px 8px; text-align: left; ${LINE}">Shipping</td>
+        <td style="${W} font-size: 14px; padding: 10px 0; text-align: right; ${LINE}">Free</td></tr>
+      <tr><td></td><td style="${F} color: #c8ec1a; font-weight: 700; font-size: 16px; padding: 4px 8px 12px; text-align: left;">Total</td>
+        <td style="${F} color: #c8ec1a; font-weight: 700; font-size: 16px; padding: 4px 0 12px; text-align: right;">${money(total)}</td></tr>
     </table>
-    ${address ? `<p style="${P} font-weight: 700; font-size: 14px; margin: 30px 0 6px; text-transform: uppercase;">Shipping to</p>
-    <p style="${P} font-weight: 400; font-size: 14px; line-height: 1.6; margin: 0;">${address}</p>` : ''}
-    <p style="${P} font-weight: 700; font-size: 16px; line-height: 1.6; margin: 30px 0 20px;">Any questions about your order? Just reply to this email.</p>
+    ${address ? `<p style="${F} color: #ffc2e0; font-weight: 700; font-size: 14px; letter-spacing: 2px; margin: 30px 0 6px; text-transform: uppercase;">Shipping to</p>
+    <p style="${W} font-weight: 400; font-size: 14px; line-height: 1.6; margin: 0;">${address}</p>` : ''}
+    <p style="${W} font-weight: 700; font-size: 16px; line-height: 1.6; margin: 30px 0 20px;">Any questions about your order? Just reply to this email.</p>
     <div style="font-size: 24px; margin: 10px 0;">🧿 🧿 🧿</div>
-    <p style="${P} font-weight: 700; margin-top: 40px; font-size: 14px;">— Kristine</p>
-    <p style="${P} font-weight: 400; margin-top: 30px; font-size: 11px;">You’re receiving this because you placed an order at kristinestefanija.com.</p>
-  </div>
+    <p style="${F} color: #c8ec1a; font-weight: 700; margin-top: 34px; font-size: 15px;">— Kristine</p>
+    <p style="${F} color: #ffc2e0; font-weight: 400; margin: 26px 0 0; font-size: 11px;">You’re receiving this because you placed an order at <a href="${SITE}" style="color: #ffc2e0;">kristinestefanija.com</a>.</p>
+  </td></tr></table>
+  </td></tr></table>
 </body>
 </html>`;
 }
