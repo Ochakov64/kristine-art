@@ -31,6 +31,14 @@ const money = (c) => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDi
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const P = "font-family: 'Poppins', sans-serif; color: #1E7FFF;";
 
+// Stripe shipping details -> printable lines (country spelled out)
+function addressLines(ship) {
+  const a = ship && ship.address;
+  if (!a) return [];
+  return [ship.name, a.line1, a.line2, [a.postal_code, a.city].filter(Boolean).join(' '), a.state,
+    a.country && new Intl.DisplayNames(['en'], { type: 'region' }).of(a.country)].filter(Boolean);
+}
+
 // items: [{ name, quantity, amount }] (amount = line total in cents); ship: Stripe shipping details or null
 function orderEmail({ items, total, ship }) {
   const rows = items.map((it) => {
@@ -40,8 +48,7 @@ function orderEmail({ items, total, ship }) {
       <td style="${P} font-weight: 700; font-size: 14px; line-height: 1.4; padding: 10px 8px; text-align: left; vertical-align: middle;">${esc(it.name)}${it.quantity > 1 ? ` × ${it.quantity}` : ''}</td>
       <td style="${P} font-weight: 700; font-size: 14px; padding: 10px 0; text-align: right; vertical-align: middle; white-space: nowrap;">${money(it.amount)}</td></tr>`;
   }).join('');
-  const a = ship && ship.address;
-  const address = a ? [ship.name, a.line1, a.line2, [a.postal_code, a.city].filter(Boolean).join(' '), a.state, a.country && new Intl.DisplayNames(['en'], { type: 'region' }).of(a.country)].filter(Boolean).map(esc).join('<br>') : '';
+  const address = addressLines(ship).map(esc).join('<br>');
   return `<!DOCTYPE html>
 <html>
 <body style="background-color: #fffeea; margin: 0; padding: 20px;">
@@ -68,7 +75,34 @@ function orderEmail({ items, total, ship }) {
 </html>`;
 }
 
+// to Kristine: what to pack, who bought it, where it goes. Replying writes straight to the buyer.
+function ownerEmail({ items, total, ship, buyer, paymentIntent }) {
+  const td = 'padding: 6px 10px 6px 0; vertical-align: top;';
+  const ad = addressLines(ship);
+  return `<div style="font-family: Arial, sans-serif; font-size: 15px; line-height: 1.5; color: #141a45;">
+  <h2 style="margin: 0 0 16px;">New order: ${money(total)}</h2>
+  <h3 style="margin: 20px 0 6px;">Products</h3>
+  <table cellpadding="0" cellspacing="0">${items.map((it) => `<tr><td style="${td} font-weight: 700;">${it.quantity} ×</td><td style="${td}">${esc(it.name)}</td><td style="${td} text-align: right;">${money(it.amount)}</td></tr>`).join('')}</table>
+  <p style="margin: 8px 0 0;"><b>Total paid:</b> ${money(total)} (shipping free)</p>
+  <h3 style="margin: 20px 0 6px;">Ship to</h3>
+  <p style="margin: 0;">${ad.length ? ad.map(esc).join('<br>') : 'No shipping address. Check the payment in Stripe.'}</p>
+  <h3 style="margin: 20px 0 6px;">Buyer</h3>
+  <p style="margin: 0;">${esc(buyer.name)}${buyer.name ? '<br>' : ''}<a href="mailto:${esc(buyer.email)}">${esc(buyer.email)}</a></p>
+  ${paymentIntent ? `<p style="margin: 20px 0 0;"><a href="https://dashboard.stripe.com/payments/${esc(paymentIntent)}">Open this payment in Stripe</a></p>` : ''}
+  <p style="margin: 20px 0 0; color: #6b6b80; font-size: 13px;">Reply to this email to write to the buyer.</p>
+</div>`;
+}
+
 const reply = (statusCode, msg) => ({ statusCode, body: msg });
+const send = async (mail) => {
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: `Kristine Stefanija <${process.env.RESEND_FROM_EMAIL}>`, ...mail }),
+  });
+  if (!r.ok) console.error('resend', r.status, await r.text());
+  return r.ok;
+};
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return reply(405, 'POST only');
@@ -85,20 +119,20 @@ exports.handler = async (event) => {
   const r = await fetch(`https://api.stripe.com/v1/checkout/sessions/${s.id}/line_items?limit=100`, { headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` } });
   const li = await r.json();
   if (!r.ok) { console.error('stripe line items', r.status, li.error && li.error.message); return reply(500, 'retry'); } // Stripe retries
-  const html = orderEmail({
+  const order = {
     items: li.data.map((x) => ({ name: x.description, quantity: x.quantity, amount: x.amount_total })),
     total: s.amount_total,
     ship: (s.collected_information && s.collected_information.shipping_details) || s.shipping_details,
-  });
-
-  const sent = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: `Kristine Stefanija <${process.env.RESEND_FROM_EMAIL}>`, to, reply_to: REPLY_TO, subject: 'Thank you for your order 🌞', html }),
-  });
-  if (!sent.ok) { console.error('resend', sent.status, await sent.text()); return reply(500, 'retry'); }
+    buyer: { name: s.customer_details.name, email: to },
+    paymentIntent: s.payment_intent,
+  };
+  // Kristine's copy first: if anything fails Stripe retries, and a repeat lands in her inbox rather than the buyer's
+  // ponytail: no record of what was already sent, so a retry can repeat an email; store sent session ids if that ever matters
+  if (!await send({ to: REPLY_TO, reply_to: to, subject: `New order from ${order.buyer.name || to}: ${money(order.total)}`, html: ownerEmail(order) })) return reply(500, 'retry');
+  if (!await send({ to, reply_to: REPLY_TO, subject: 'Thank you for your order 🌞', html: orderEmail(order) })) return reply(500, 'retry');
   return reply(200, 'sent');
 };
 
 exports.orderEmail = orderEmail; // for tools/check.js and the preview
+exports.ownerEmail = ownerEmail;
 exports.verified = verified;

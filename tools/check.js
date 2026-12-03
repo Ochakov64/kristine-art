@@ -19,6 +19,11 @@ assert.match(mail, /Victoria 01 \(postcard, 10 × 15 cm\) × 2/);
 assert.match(mail, /img\/p01-sm\.jpg/); // picture found from the product name
 assert.match(mail, /\$16\.50/);
 assert.ok(!mail.includes('<b>x</b>')); // names are escaped
+const owner = hook.ownerEmail({ items: [{ name: 'Victoria 01 (postcard, 10 × 15 cm)', quantity: 2, amount: 1600 }], total: 1600,
+  ship: { name: 'Ann Lee', address: { line1: '1 Main St', city: 'Riga', postal_code: 'LV-1010', country: 'LV' } }, buyer: { name: 'Ann Lee', email: 'ann@example.com' }, paymentIntent: 'pi_123' });
+assert.match(owner, /2 ×/); assert.match(owner, /Victoria 01 \(postcard/);
+assert.match(owner, /1 Main St<br>LV-1010 Riga<br>Latvia/);
+assert.match(owner, /mailto:ann@example\.com/); assert.match(owner, /dashboard\.stripe\.com\/payments\/pi_123/);
 
 const c = {
   currency: 'usd',
