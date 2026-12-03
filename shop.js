@@ -219,22 +219,34 @@
         `<svg class="doodle" viewBox="0 0 48 48" aria-hidden="true" style="left:${SPOTS[i][0]}%;top:${SPOTS[i][1]};rotate:${SPOTS[i][2]}deg">${window.Doodles[n]}</svg>`).join('')}</div></section>`;
 
   const usd = (c) => `${money(c)} <span class="cur">USD</span>`; // popup prices name the currency
+  // originals popup, laid out like Jobey's: tax line under the price, details in bold, then a list with icons
+  const TAX = '<p class="tax">Tax included.</p>';
+  const SIZE = '30 cm W × 45 cm H (11.8 × 17.7 in)';
+  const ICON = {
+    heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 3-3 15 0 18M12 3c3 3 3 15 0 18"/></svg>',
+  };
+  const originalFacts = (first) => `<ul class="facts icons"><li>${ICON.heart}${first}</li><li>${ICON.lock}Hand signed with certificate of authentication</li><li>${ICON.globe}Free worldwide shipping</li></ul>`;
+
   function openProduct(key) {
     const [kind, id, size] = key.split(':');
     const p = P.find((x) => x.id === id);
     let html;
     if (kind === 'original') {
       html = gallery([`img/p${id}.jpg`], p.title) + `<div class="info"><h2 id="modal-title">${p.title}</h2>
-        <p class="price">${p.sold ? 'Sold' : usd(C.prices.original)}</p>
-        <p class="desc">Original painting. One of one.</p>
+        <p class="price">${p.sold ? 'Sold' : usd(C.prices.original)}</p>${p.sold ? '' : TAX}
         <button class="btn" type="button" data-add="original:${id}" ${p.sold ? 'disabled' : ''}>${p.sold ? 'Sold' : 'Add to cart'}</button>
-        <ul class="facts"><li>30 × 45 cm</li><li>Signed, Kristine ’26</li><li>Shipping included</li></ul></div>`;
+        <p class="details">${SIZE}<br>Oil on linen canvas</p>
+        <p class="details">Shipped unframed</p>
+        ${originalFacts('Original artwork')}</div>`;
     } else if (kind === 'all-originals') {
       html = gallery(P.map((x) => `img/p${x.id}.jpg`), 'All original paintings') + `<div class="info"><h2 id="modal-title">The whole set</h2>
-        <p class="price">${usd(C.prices.allOriginals)}</p>
-        <p class="desc">All ${P.length} original paintings, 30 × 45 cm each.</p>
+        <p class="price">${usd(C.prices.allOriginals)}</p>${TAX}
         <button class="btn" type="button" data-add="all-originals" ${P.some((x) => x.sold) ? 'disabled' : ''}>Add the set to cart</button>
-        <ul class="facts"><li>${P.length} paintings, one of one</li><li>Shipping included</li></ul></div>`;
+        <p class="details">${P.length} paintings<br>Each ${SIZE}<br>Oil on linen canvas</p>
+        <p class="details">Shipped unframed</p>
+        ${originalFacts(`${P.length} original artworks`)}</div>`;
     } else if (kind === 'print' && size === 'full') {
       const d = describe(C, key);
       html = gallery([`img/p${id}.jpg`], `${p.title}, limited edition print`, '', true) + `<div class="info"><h2 id="modal-title">${p.title}</h2>
