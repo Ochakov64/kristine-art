@@ -203,8 +203,8 @@
 
   // ---------------------------------------------------------------- product popup
   const modal = $('#modal');
-  function gallery(imgs, alt) {
-    return `<div><img class="gallery-main" id="g-main" src="${imgs[0]}" alt="${alt}">${imgs.length > 1 ? `<div class="thumbs">${imgs.map((src, i) =>
+  function gallery(imgs, alt, extra = '') {
+    return `<div><div class="g-stage"><img class="gallery-main" id="g-main" src="${imgs[0]}" alt="${alt}">${extra}</div>${imgs.length > 1 ? `<div class="thumbs">${imgs.map((src, i) =>
       `<button type="button" data-thumb="${src}" aria-pressed="${i === 0}" aria-label="Picture ${i + 1}"><img src="${src}" alt=""></button>`).join('')}</div>` : ''}</div>`;
   }
   const qty = (max = 50) => `<span class="qty"><button type="button" data-q="-1" aria-label="One fewer">−</button><output id="q" data-max="${max}">1</output><button type="button" data-q="1" aria-label="One more">+</button></span>`;
@@ -247,7 +247,8 @@
         <div class="buy-row">${qty()}<button class="btn" type="button" data-add-qty="sticker:${id}">Add to cart</button></div>
         <ul class="facts"><li>A5, 14.8 × 21 cm</li><li>4 stickers</li><li>Shipping included</li></ul></div>`;
     } else if (kind === 'tattoos') {
-      html = gallery(['img/tattoos-arms.jpg', 'img/tattoos-sheet.jpg', 'img/tattoos-hand.jpg', 'img/tattoos-sheet-flat.jpg'], 'Temporary tattoos of the paintings on Kristine\'s arms') + `<div class="info"><h2 id="modal-title">Temporary tattoos</h2>
+      html = gallery(['img/tattoos-arms.jpg', 'img/tattoos-sheet.jpg', 'img/tattoos-hand.jpg', 'img/tattoos-sheet-flat.jpg'], 'Temporary tattoos of the paintings on Kristine\'s arms',
+        '<figure class="ref-shot"><img src="img/tattoos-arms-original.jpg" alt="The original photo: Kristine with her old flash tattoos"><figcaption>That’s a mockup but you get the point</figcaption></figure>') + `<div class="info"><h2 id="modal-title">Temporary tattoos</h2>
         <p class="price">${money(C.prices.tattooPack)}</p>
         <p class="desc">A pack of 12 temporary tattoos of the paintings.</p>
         <div class="buy-row">${qty()}<button class="btn" type="button" data-add-qty="tattoos">Add to cart</button></div>

@@ -340,6 +340,15 @@ dialog::backdrop { background: rgba(20, 26, 69, .6); }
 .modal > .x { position: absolute; top: 12px; right: 12px; z-index: 2; }
 .modal-body { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(16px, 3vw, 36px); align-items: start; }
 .gallery-main { width: 100%; border: var(--edge); border-radius: 16px; background: var(--white); max-height: 70dvh; object-fit: contain; }
+/* tattoo popup: the original photo + a note in the corner of the arms mockup, only while that picture is showing */
+.g-stage { position: relative; }
+.ref-shot { display: none; position: absolute; top: 12px; left: 12px; width: 30%; margin: 0; rotate: -4deg; } /* top left: over the paintings behind her, clear of her face, the tattoos and the close button */
+.g-stage:has(#g-main[src$="tattoos-arms.jpg"]) .ref-shot { display: block; }
+.ref-shot img { width: 100%; border: 4px solid var(--white); border-radius: 6px; box-shadow: 3px 4px 0 var(--navy); }
+.ref-shot figcaption {
+  margin-top: 8px; padding: 5px 8px; border-radius: 10px;
+  background: var(--navy); color: var(--lime); font-weight: 700; font-size: .7rem; line-height: 1.25; text-align: center;
+}
 .thumbs { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .thumbs button { width: 64px; border: 2px solid transparent; border-radius: 8px; overflow: hidden; }
 .thumbs button[aria-pressed="true"] { border-color: var(--navy); }

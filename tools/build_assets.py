@@ -344,6 +344,12 @@ def main():
     tattoo_on_skin(f"{ART}/arms.jpg", lit, ARM_TATTOOS, f"{OUT}/tattoos-arms.jpg")
     tattoo_on_skin(f"{ART}/hand.jpg", lit, [("03", 850, 1110, 400, -4), ("02", 690, 1800, 300, -14)],
                    f"{OUT}/tattoos-hand.jpg", ink=(0.8, 0.88))
+    # her original photo with the real flash tattoos (Instagram's sound icon covered), framed like tattoos-arms.jpg;
+    # shown small in the corner of the tattoo popup
+    ref = Image.open(f"{ART}/arms-original.jpg")
+    top = (ref.height - ref.width * 5 // 4) // 2
+    ref.crop((0, top, ref.width, top + ref.width * 5 // 4)).resize((400, 500), Image.LANCZOS).save(
+        f"{OUT}/tattoos-arms-original.jpg", quality=86, optimize=True, progressive=True)
     logo()
     print("done")
 
