@@ -9,22 +9,217 @@
     "tattooPack": 900
   },
   "paintings": [
-    { "id": "01", "title": "Painting 01", "sold": false },
-    { "id": "02", "title": "Painting 02", "sold": false },
-    { "id": "03", "title": "Painting 03", "sold": false },
-    { "id": "04", "title": "Painting 04", "sold": false },
-    { "id": "05", "title": "Painting 05", "sold": false },
-    { "id": "06", "title": "Painting 06", "sold": false },
-    { "id": "07", "title": "Painting 07", "sold": false },
-    { "id": "08", "title": "Painting 08", "sold": false },
-    { "id": "09", "title": "Painting 09", "sold": false },
-    { "id": "10", "title": "Painting 10", "sold": false },
-    { "id": "11", "title": "Painting 11", "sold": false },
-    { "id": "12", "title": "Painting 12", "sold": false }
+    {
+      "id": "01",
+      "title": "Victoria 01",
+      "sold": false,
+      "story": "Don’t mess with her, or she will come find you anywhere in the world. Once I was meditating in a Sri Lankan monastery in the mountains with my phone turned off, so she found the monastery without knowing the name or location, got the monks number and reached out to check on me...as I said...don’t mess with her.",
+      "doodles": [
+        "phone",
+        "pagoda",
+        "mountain",
+        "lotus",
+        "globe",
+        "magnifier",
+        "bell"
+      ]
+    },
+    {
+      "id": "02",
+      "title": "Myona 02",
+      "sold": false,
+      "story": "Savage just like her famous cousins Fiona and Little My. Don’t even try telling her what to do, because she will do it her way anyway. Nothing breaks her and she will get through life in the most joyful way by playing by her own rules. Rumor has it, that she can blow up a snake and make a balloon dog out of it. And that her singing makes birds explode...spent too much time in the swamp with her cousin and her crazy husband.",
+      "doodles": [
+        "snake",
+        "balloon",
+        "bird",
+        "note",
+        "reeds",
+        "burst",
+        "sparkle"
+      ]
+    },
+    {
+      "id": "03",
+      "title": "Elvire 03",
+      "sold": false,
+      "story": "She used to model for an Italien painter in the South of France, you might’ve heard of him, Amadeo. He did many poses of her since she perfectly embodied their Zeitgeist. Throughout all these posing sessions she kept thinking how she’d much rather be a painter herself, write music, dance, perform, build her own oil paint business. I really hope she does that.",
+      "doodles": [
+        "brush",
+        "palette",
+        "easel",
+        "note",
+        "sun",
+        "lavender",
+        "star"
+      ]
+    },
+    {
+      "id": "04",
+      "title": "Nopala 04",
+      "sold": false,
+      "story": "She was born with a cactus on her head. For many years she thought that this was an issue, making her a cast away. With time she learned that her cactus is her superpower. It protects her from the wrong people, she can make so many dishes out of it, she can thrive with very little recourses and even the bugs on her cactus make incredible pigments for textiles. All it took Nopala is to see the magic she always had with her.",
+      "doodles": [
+        "cactus",
+        "bug",
+        "spool",
+        "dish",
+        "sun",
+        "drop",
+        "flower"
+      ]
+    },
+    {
+      "id": "05",
+      "title": "Isolda 05",
+      "sold": false,
+      "story": "She loves to smoke, drink and lives of the profits and fame she got from knitting a red riding hood for her daughter, who’s always somewhere in the woods. Isolda lives vicariously through her, but also enjoys her solitude and 60s French music.",
+      "doodles": [
+        "yarn",
+        "needles",
+        "tree",
+        "record",
+        "wine",
+        "smoke",
+        "moon"
+      ]
+    },
+    {
+      "id": "06",
+      "title": "Celia 06",
+      "sold": false,
+      "story": "They say ‘You become the company you keep’ After marrying the love of her life and accidental hero Mike Wazowski, Celia quit her receptionist job and stated her own fashion brand, making gloves and dresses out of recycles snake skin. She loves it and we couldn’t be any happier for her.",
+      "doodles": [
+        "snake",
+        "glove",
+        "dress",
+        "eye",
+        "heart",
+        "scissors",
+        "ring"
+      ]
+    },
+    {
+      "id": "07",
+      "title": "Birna 07",
+      "sold": false,
+      "story": "She loves living a large full exciting life. One day she’s in Pandora, having the planet with the Na’vi population, the next day she’s getting a Nobel Price for her work in the arts, and then she’s off again to helping humans adapt to life on Mars.She seemingly belongs everywhere, which makes it so hard for her to settle in one place. While her curiosity will always drive her, she loves coming home to her grandma’s village for their birthdays, which are only a week apart. This recharges and grounds this force of a woman.",
+      "doodles": [
+        "planet",
+        "rocket",
+        "trophy",
+        "house",
+        "cake",
+        "leaf",
+        "star"
+      ]
+    },
+    {
+      "id": "08",
+      "title": "Lupita 08",
+      "sold": false,
+      "story": "From a strict Mexican Catholic family Lupita almost got married off to her neighbors son at the age of 18, then another candidate at 20 and 22. At 24 the community gave up on her marrying anyone and let her be. Which Lupita really appreciated. She always loved collecting jewelry from the women in her family and wearing it all at once. At 25 she started working at her uncle’s casket company. At 35 she realized she doesn’t want to live in her little town anymore and finally decided to pursue her dream of having her own silver shop with the most extravagant jewelry pieces. She moved to the city and started her little stall with pieces women back home made. Over time her business grew. Today she’s 65 and has the most beautiful and sought after jewelry business in the country. Lupita is the reminder that it’s never to restart your life and shine bright.",
+      "doodles": [
+        "gem",
+        "ring",
+        "coffin",
+        "stall",
+        "earring",
+        "church",
+        "sparkle"
+      ]
+    },
+    {
+      "id": "09",
+      "title": "Poppy 09",
+      "sold": false,
+      "story": "She was amongst the first groups who established the Hippie Trail in 1957. She was rocking the streets of Old Kabul with her Afghan Posteen coat before John Lennon and Penny Lane got them. She was meditating in Rishikesh and swimming in Mother Ganga before any Yoga School opened to tourists. And yes - her jewelry she got from a Kazakh market. With the remaining $10 on her bank account she bought land in California in the 60s and invested into her friend Phil’s almost failing sneaker business, Blue Ribbon Sports. Today she owns a few galleries, still lives in California with her husband she met in Goa, their 13 cats and is thriving to say the least.",
+      "doodles": [
+        "peace",
+        "sneaker",
+        "cat",
+        "wave",
+        "flower",
+        "lotus",
+        "gallery"
+      ]
+    },
+    {
+      "id": "10",
+      "title": "Coco 10",
+      "sold": false,
+      "story": "She almost had a heart attack after hiking a mountain. To be honest she’s out of breath climbing the stairs. Growing up she was the artsy studious kid and was always top 3 from her class in any sport…from the back. You will barely ever see her partying. Maybe once every three years. But she will put on a 4mm wetsuit and go surfing in ice cold water with seals and orcas in Russia. And she will live two months in the Panamanian countryside to learn how to surf. She doesn’t have to make sense to others or explain herself. She’s probably sitting on a sand dune in Wadi Rum drinking tea with Beduins right now.",
+      "doodles": [
+        "surfboard",
+        "wave",
+        "fin",
+        "cup",
+        "dune",
+        "mountain",
+        "snowflake"
+      ]
+    },
+    {
+      "id": "11",
+      "title": "Gortensia 11",
+      "sold": false,
+      "story": "Jugaad is her middle name. She will eat ant street food in the world and pick something up from the floor, if it has been there for less than three seconds. If anything she can always take some anti-parasite meds. She inherited a collection of striped shirts and wool shoes from her grandpa who was a Tschornobyl pilot. She will take her sketchbook everywhere. And if it rains? She will use her dog’s poop bag as rain protection for her head and use the rain water to paint. She has a build in chai radar and will make friends with anyone anywhere.",
+      "doodles": [
+        "sketchbook",
+        "paw",
+        "cup",
+        "boot",
+        "cloud",
+        "pill",
+        "plane"
+      ]
+    },
+    {
+      "id": "12",
+      "title": "Mariam 12",
+      "sold": false,
+      "story": "She translates and apostilles around 30 marriage certificates a day. Couples from all over the world the world come to Tbilisi to get married and she’s your woman. Her motto ‘No uterus - no opinion’ She’s not afraid to speak her mind and always looks fabulous.",
+      "doodles": [
+        "stamp",
+        "certificate",
+        "ring",
+        "bubble",
+        "heart",
+        "pen",
+        "sparkle"
+      ]
+    }
   ],
   "stickerSheets": [
-    { "id": "1", "title": "Sticker Sheet 01", "paintings": ["01", "02", "03", "04"] },
-    { "id": "2", "title": "Sticker Sheet 02", "paintings": ["05", "06", "07", "08"] },
-    { "id": "3", "title": "Sticker Sheet 03", "paintings": ["09", "10", "11", "12"] }
+    {
+      "id": "1",
+      "title": "Sticker Sheet 01",
+      "paintings": [
+        "01",
+        "02",
+        "03",
+        "04"
+      ]
+    },
+    {
+      "id": "2",
+      "title": "Sticker Sheet 02",
+      "paintings": [
+        "05",
+        "06",
+        "07",
+        "08"
+      ]
+    },
+    {
+      "id": "3",
+      "title": "Sticker Sheet 03",
+      "paintings": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ]
+    }
   ]
 }

@@ -128,6 +128,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; lett
   text-shadow: 4px 4px 0 var(--pink), 8px 8px 0 var(--navy);
   margin-top: -10px;
 }
+.hero-tag { margin-top: 24px; font-family: var(--display); text-transform: uppercase; letter-spacing: .04em; color: var(--lime); font-size: clamp(1.05rem, 2.6vw, 1.7rem); line-height: 1.2; max-width: 22em; margin-inline: auto; }
 .hero-sub { margin-top: 18px; font-weight: 600; font-size: clamp(1rem, 2vw, 1.2rem); }
 
 /* ---------- category tiles ---------- */
@@ -422,3 +423,16 @@ dialog::backdrop { background: rgba(20, 26, 69, .6); }
   [data-reveal] { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; }
   .stamps img, .fan img { opacity: 1; scale: 1; }
 }
+
+/* story under the painting in the popup: hand-drawn green frame, 7 doodles round it */
+.story { grid-column: 1 / -1; padding: 44px 36px 48px; }
+.story-frame {
+  position: relative; max-width: 640px; margin: 0 auto; padding: 22px 26px;
+  border: 5px solid #3fae45; border-radius: 14px 10px 16px 8px / 9px 15px 10px 14px; background: #fff;
+}
+.story-frame h3 { font-family: var(--display); color: #1f7a3a; font-size: 1.5rem; margin-bottom: 8px; }
+.story-frame p { line-height: 1.55; }
+.doodle { position: absolute; width: 52px; height: 52px; translate: -50% -50%; overflow: visible; pointer-events: none; }
+.doodle * { stroke: #0b3b34; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.doodle .a { fill: #3fae45; } .doodle .b { fill: #c8ec1a; } .doodle .c { fill: #bfe68a; } .doodle .e { fill: #1f7a3a; } .doodle .n { fill: none; }
+@media (max-width: 760px) { .story { padding: 30px 22px 36px; } .doodle { width: 42px; height: 42px; } }

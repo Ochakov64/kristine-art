@@ -209,6 +209,13 @@
   }
   const qty = (max = 50) => `<span class="qty"><button type="button" data-q="-1" aria-label="One fewer">−</button><output id="q" data-max="${max}">1</output><button type="button" data-q="1" aria-label="One more">+</button></span>`;
 
+  // her story for a painting, in a hand-drawn green frame with 7 doodles round it (shown only inside the popup)
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const SPOTS = [[-1, '0', -12], [38, '0', 8], [98, '0', 14], [101, '45%', -8], [96, '100%', 10], [42, '100%', -6], [-1, '74%', 12]]; // [x %, y, rotation]: on the frame's corners and sides
+  const storyBox = (p) => `<section class="story" aria-label="About ${esc(p.title)}">
+      <div class="story-frame"><h3>${esc(p.title)}</h3><p>${esc(p.story)}</p>${p.doodles.map((n, i) =>
+        `<svg class="doodle" viewBox="0 0 48 48" aria-hidden="true" style="left:${SPOTS[i][0]}%;top:${SPOTS[i][1]};rotate:${SPOTS[i][2]}deg">${window.Doodles[n]}</svg>`).join('')}</div></section>`;
+
   function openProduct(key) {
     const [kind, id, size] = key.split(':');
     const p = P.find((x) => x.id === id);
@@ -254,6 +261,7 @@
         <div class="buy-row">${qty()}<button class="btn" type="button" data-add-qty="tattoos">Add to cart</button></div>
         <ul class="facts"><li>12 tattoos per pack</li><li>Shipping included</li></ul></div>`;
     } else return;
+    if (p && (kind === 'original' || kind === 'print')) html += storyBox(p);
     $('#modal-body').innerHTML = html;
     modal.showModal();
   }
