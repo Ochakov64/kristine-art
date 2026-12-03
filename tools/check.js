@@ -24,7 +24,8 @@ assert.match(problem(c, { 'original:02': 1 }), /sold/);
 assert.match(problem(c, { 'original:01': 2 }), /one of a kind/);
 assert.match(problem(c, { 'print:01:full': 0 }), /quantity/);
 assert.match(problem(c, { 'print:01:full': 1.5 }), /quantity/);
-assert.match(problem(c, { 'print:01:full': 51 }), /quantity/);
+assert.match(problem(c, { 'print:01:full': 12 }), /quantity/); // edition of 11
+assert.equal(problem(c, { 'print:01:full': 11, 'print:01:postcard': 50 }), null);
 assert.match(problem(c, { 'nope:1': 1 }), /no longer available/);
 assert.match(problem(c, { 'all-originals': 1 }), /sold/);
 assert.match(problem({ ...c, paintings: [c.paintings[0]] }, { 'all-originals': 1, 'original:01': 1 }), /full set/);

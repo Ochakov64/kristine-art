@@ -3,9 +3,9 @@
   "prices": {
     "original": 55000,
     "allOriginals": 600000,
-    "printPostcard": 700,
+    "printPostcard": 800,
     "printFull": 15000,
-    "stickerSheet": 1000,
+    "stickerSheet": 1100,
     "tattooPack": 1000
   },
   "paintings": [

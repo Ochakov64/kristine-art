@@ -20,7 +20,7 @@
     if (!d || d.sold) return toast('Sorry, that one has sold.');
     if (key === 'all-originals') for (const k of Object.keys(cart)) if (k.startsWith('original:')) delete cart[k];
     if (key.startsWith('original:') && cart['all-originals']) return toast('That painting is already in your cart with the full set.');
-    cart[key] = d.unique ? 1 : Math.min(50, (cart[key] || 0) + qty);
+    cart[key] = d.unique ? 1 : Math.min(d.max || 50, (cart[key] || 0) + qty);
     save();
     $('.cart-btn').classList.remove('bump'); void $('.cart-btn').offsetWidth; $('.cart-btn').classList.add('bump');
     toast(`Added: ${d.name}`, true);
@@ -43,7 +43,7 @@
     const step = e.target.closest('[data-step]'), rm = e.target.closest('[data-remove]');
     if (step) {
       const k = step.dataset.step;
-      cart[k] = Math.max(0, Math.min(50, cart[k] + +step.dataset.by));
+      cart[k] = Math.max(0, Math.min(describe(C, k).max || 50, cart[k] + +step.dataset.by));
       if (!cart[k]) delete cart[k];
     }
     if (rm) delete cart[rm.dataset.remove];
@@ -163,14 +163,16 @@
   fan.innerHTML = P.map((p, i) => `<img src="img/p${p.id}-sm.jpg" alt="" loading="lazy" style="--i:${i}">`).join('');
   if (P.some((p) => p.sold)) $('[data-add="all-originals"]').disabled = true;
 
-  // ---------------------------------------------------------------- prints
-  $('#grid-prints').innerHTML = P.map((p, i) => `
+  // ---------------------------------------------------------------- limited edition prints + postcards
+  const printGrid = (size, price, label) => P.map((p, i) => `
     <div class="card print-card-wrap" data-reveal style="--delay:${(i % 4) * 0.09}s">
-      <button class="print-card" type="button" data-open="print:${p.id}" style="--r:${rand(-3, 3).toFixed(1)}deg" aria-label="Choose a print size for ${p.title}">
-        <img src="img/p${p.id}-sm.jpg" alt="${p.title}, print" loading="lazy">
+      <button class="print-card" type="button" data-open="print:${p.id}:${size}" style="--r:${rand(-3, 3).toFixed(1)}deg" aria-label="View the ${label} of ${p.title}">
+        <img src="img/p${p.id}-sm.jpg" alt="${p.title}, ${label}" loading="lazy">
       </button>
-      <div class="card-row"><h3>${p.title}</h3><span>from ${money(C.prices.printPostcard)}</span></div>
+      <div class="card-row"><h3>${p.title}</h3><span>${money(price)}</span></div>
     </div>`).join('');
+  $('#grid-prints').innerHTML = printGrid('full', C.prices.printFull, 'limited edition print');
+  $('#grid-postcards').innerHTML = printGrid('postcard', C.prices.printPostcard, 'postcard');
 
   // ---------------------------------------------------------------- stickers
   $('#grid-stickers').innerHTML = C.stickerSheets.map((s, i) => `
@@ -193,10 +195,10 @@
     return `<div><img class="gallery-main" id="g-main" src="${imgs[0]}" alt="${alt}">${imgs.length > 1 ? `<div class="thumbs">${imgs.map((src, i) =>
       `<button type="button" data-thumb="${src}" aria-pressed="${i === 0}" aria-label="Picture ${i + 1}"><img src="${src}" alt=""></button>`).join('')}</div>` : ''}</div>`;
   }
-  const qtyPicker = '<span class="qty"><button type="button" data-q="-1" aria-label="One fewer">−</button><output id="q">1</output><button type="button" data-q="1" aria-label="One more">+</button></span>';
+  const qty = (max = 50) => `<span class="qty"><button type="button" data-q="-1" aria-label="One fewer">−</button><output id="q" data-max="${max}">1</output><button type="button" data-q="1" aria-label="One more">+</button></span>`;
 
   function openProduct(key) {
-    const [kind, id] = key.split(':');
+    const [kind, id, size] = key.split(':');
     const p = P.find((x) => x.id === id);
     let html;
     if (kind === 'original') {
@@ -211,30 +213,31 @@
         <p class="desc">All ${P.length} original paintings, 30 × 45 cm each.</p>
         <button class="btn" type="button" data-add="all-originals" ${P.some((x) => x.sold) ? 'disabled' : ''}>Add the set to cart</button>
         <ul class="facts"><li>${P.length} paintings, one of one</li><li>Shipping included</li></ul></div>`;
-    } else if (kind === 'print') {
-      const box = (w, h) => `<span class="size-box"><span style="width:${w}px;height:${h}px"></span></span>`;
-      html = gallery([`img/p${id}.jpg`], `${p.title}, print`) + `<div class="info"><h2 id="modal-title">${p.title}</h2>
-        <p class="price" id="print-price">${money(C.prices.printPostcard)}</p>
-        <fieldset class="sizes"><legend>Choose a size</legend>
-          <label class="size"><input type="radio" name="size" value="postcard" checked>${box(16, 24)}<b>Postcard</b><small>10 × 15 cm<br>3.9 × 5.9 in<br>${money(C.prices.printPostcard)}</small></label>
-          <label class="size"><input type="radio" name="size" value="full">${box(46, 69)}<b>Full size</b><small>30 × 45 cm<br>11.8 × 17.7 in<br>${money(C.prices.printFull)}</small></label>
-        </fieldset>
-        <div class="buy-row">${qtyPicker}<button class="btn" type="button" id="add-print" data-id="${id}">Add to cart</button></div>
-        <p class="desc"><strong>Limited edition print, hand signed and numbered.</strong> Full size: giclée print on Photo Rag 308g heavyweight 100% cotton paper.</p>
-        <p class="desc"><strong>Sold unframed.</strong> To keep shipping costs down, full-size prints ship rolled in a protective tube. <strong>Suggested frame:</strong> floated in an acrylic box frame.</p>
-        <ul class="facts"><li>Limited edition of 55 across 2 sizes</li><li>Hand signed with certificate of authentication</li><li>Free worldwide shipping</li></ul></div>`;
+    } else if (kind === 'print' && size === 'full') {
+      html = gallery([`img/p${id}.jpg`], `${p.title}, limited edition print`) + `<div class="info"><h2 id="modal-title">${p.title}</h2>
+        <p class="price">${money(C.prices.printFull)}</p>
+        <div class="buy-row">${qty(11)}<button class="btn" type="button" data-add-qty="print:${id}:full">Add to cart</button></div>
+        <p class="desc"><strong>Limited edition print, hand signed and numbered.</strong> Giclée print on Photo Rag 308g heavyweight 100% cotton paper.</p>
+        <p class="desc"><strong>Sold unframed.</strong> To keep shipping costs down, prints ship rolled in a protective tube. <strong>Suggested frame:</strong> floated in an acrylic box frame.</p>
+        <ul class="facts"><li>Limited edition of 11</li><li>Hand signed and numbered, with certificate of authentication</li><li>30 × 45 cm (11.8 × 17.7 in), same size as the painting</li><li>Free worldwide shipping</li></ul></div>`;
+    } else if (kind === 'print' && size === 'postcard') {
+      html = gallery([`img/p${id}.jpg`], `${p.title}, postcard`) + `<div class="info"><h2 id="modal-title">${p.title}</h2>
+        <p class="price">${money(C.prices.printPostcard)}</p>
+        <p class="desc">Postcard of the painting.</p>
+        <div class="buy-row">${qty()}<button class="btn" type="button" data-add-qty="print:${id}:postcard">Add to cart</button></div>
+        <ul class="facts"><li>10 × 15 cm (3.9 × 5.9 in)</li><li>Free worldwide shipping</li></ul></div>`;
     } else if (kind === 'sticker') {
       const s = C.stickerSheets.find((x) => x.id === id);
       html = gallery([`img/stickers-${id}.jpg`, `img/stickers-${id}-flat.jpg`], `${s.title}: A5 sheet with 4 stickers`) + `<div class="info"><h2 id="modal-title">${s.title}</h2>
         <p class="price">${money(C.prices.stickerSheet)}</p>
         <p class="desc">A5 glossy sticker sheet with 4 stickers of the paintings.</p>
-        <div class="buy-row">${qtyPicker}<button class="btn" type="button" data-add-qty="sticker:${id}">Add to cart</button></div>
+        <div class="buy-row">${qty()}<button class="btn" type="button" data-add-qty="sticker:${id}">Add to cart</button></div>
         <ul class="facts"><li>A5, 14.8 × 21 cm</li><li>4 stickers</li><li>Shipping included</li></ul></div>`;
     } else if (kind === 'tattoos') {
       html = gallery(['img/tattoos-arms.jpg', 'img/tattoos-sheet.jpg', 'img/tattoos-hand.jpg', 'img/tattoos-sheet-flat.jpg'], 'Temporary tattoos of the paintings on Kristine\'s arms') + `<div class="info"><h2 id="modal-title">Temporary tattoos</h2>
         <p class="price">${money(C.prices.tattooPack)}</p>
         <p class="desc">A pack of 12 temporary tattoos of the paintings.</p>
-        <div class="buy-row">${qtyPicker}<button class="btn" type="button" data-add-qty="tattoos">Add to cart</button></div>
+        <div class="buy-row">${qty()}<button class="btn" type="button" data-add-qty="tattoos">Add to cart</button></div>
         <ul class="facts"><li>12 tattoos per pack</li><li>Shipping included</li></ul></div>`;
     } else return;
     $('#modal-body').innerHTML = html;
@@ -249,17 +252,9 @@
       modal.querySelectorAll('[data-thumb]').forEach((b) => b.setAttribute('aria-pressed', b === t));
     }
     const q = e.target.closest('[data-q]');
-    if (q) $('#q').textContent = Math.max(1, Math.min(50, +$('#q').textContent + +q.dataset.q));
+    if (q) $('#q').textContent = Math.max(1, Math.min(+$('#q').dataset.max, +$('#q').textContent + +q.dataset.q));
     const aq = e.target.closest('[data-add-qty]');
     if (aq) { add(aq.dataset.addQty, +$('#q').textContent); modal.close(); }
-    const ap = e.target.closest('#add-print');
-    if (ap) {
-      add(`print:${ap.dataset.id}:${modal.querySelector('input[name="size"]:checked').value}`, +$('#q').textContent);
-      modal.close();
-    }
-  });
-  modal.addEventListener('change', (e) => {
-    if (e.target.name === 'size') $('#print-price').textContent = money(e.target.value === 'full' ? C.prices.printFull : C.prices.printPostcard);
   });
 
   // ---------------------------------------------------------------- global clicks

@@ -181,10 +181,11 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; lett
 .sec-head p { margin-top: 14px; font-size: 1.05rem; }
 .sec-originals { background: var(--lime); }
 .sec-prints { background: var(--pink-soft); }
+.sec-postcards { background: var(--lilac); }
 .sec-stickers { background: var(--yellow); }
 .sec-tattoos { background: var(--deep); color: var(--white); overflow: hidden; }
 .sec-tattoos h2 { color: var(--lime); }
-.sec-prints h2 { color: var(--purple); }
+.sec-prints h2, .sec-postcards h2 { color: var(--purple); }
 .sec-stickers h2 { color: var(--purple); text-shadow: 3px 3px 0 var(--pink); }
 .sec-originals h2 { color: var(--navy); text-shadow: 3px 3px 0 var(--white); }
 
@@ -341,21 +342,7 @@ dialog::backdrop { background: rgba(20, 26, 69, .6); }
 .info h2 { font-size: clamp(2rem, 4vw, 3rem); color: var(--purple); padding-right: 40px; }
 .info .price { font-family: var(--display); font-size: 2.2rem; margin: 10px 0; }
 .info .desc { margin-bottom: 18px; }
-.buy-row + .desc { margin-top: 24px; } /* print popup: description under the buy buttons */
-.sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; border: 0; }
-.sizes legend { font-weight: 700; text-transform: uppercase; font-size: .85rem; letter-spacing: .05em; margin-bottom: 8px; }
-.size {
-  position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
-  padding: 14px 10px; background: var(--white); border: var(--edge); border-radius: 16px; cursor: pointer;
-  transition: background .15s, translate .15s;
-}
-.size input { position: absolute; opacity: 0; pointer-events: none; }
-.size:has(input:checked) { background: var(--lime); box-shadow: 4px 4px 0 var(--navy); translate: -2px -2px; }
-.size:has(input:focus-visible) { outline: 3px solid var(--pink); outline-offset: 3px; }
-.size-box { display: flex; align-items: flex-end; height: 72px; }
-.size-box span { display: block; background: var(--purple); border: 2px solid var(--navy); border-radius: 3px; }
-.size b { font-size: 1rem; }
-.size small { font-size: .8rem; line-height: 1.3; }
+.buy-row + .desc { margin-top: 24px; } /* limited edition popup: description under the buy buttons */
 .qty { display: inline-flex; align-items: center; border: var(--edge); border-radius: 99px; background: var(--white); margin-right: 10px; }
 .qty button { width: 40px; height: 44px; font-size: 1.2rem; font-weight: 700; }
 .qty output { min-width: 28px; text-align: center; font-weight: 700; }

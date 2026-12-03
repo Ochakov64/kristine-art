@@ -10,9 +10,9 @@
     if (kind === 'all-originals' && !id)
       return { name: `All ${c.paintings.length} original paintings`, price: c.prices.allOriginals, img: `img/p${c.paintings[0].id}-sm.jpg`, unique: true, sold: c.paintings.some((x) => x.sold) };
     if (kind === 'print' && p && size === 'postcard')
-      return { name: `${p.title} (postcard print, 10 × 15 cm)`, price: c.prices.printPostcard, img: `img/p${id}-sm.jpg` };
+      return { name: `${p.title} (postcard, 10 × 15 cm)`, price: c.prices.printPostcard, img: `img/p${id}-sm.jpg` };
     if (kind === 'print' && p && size === 'full')
-      return { name: `${p.title} (full-size print, 30 × 45 cm)`, price: c.prices.printFull, img: `img/p${id}-sm.jpg` };
+      return { name: `${p.title} (limited edition print, 30 × 45 cm)`, price: c.prices.printFull, img: `img/p${id}-sm.jpg`, max: 11 }; // edition of 11 per painting
     if (kind === 'sticker' && s)
       return { name: `${s.title} (A5, 4 stickers)`, price: c.prices.stickerSheet, img: `img/stickers-${id}.jpg` };
     if (kind === 'tattoos' && !id)
@@ -28,7 +28,7 @@
       const d = describe(c, k);
       const q = cart[k];
       if (!d) return 'Something in your cart is no longer available. Please remove it and try again.';
-      if (!Number.isInteger(q) || q < 1 || q > 50) return `Please check the quantity for ${d.name}.`;
+      if (!Number.isInteger(q) || q < 1 || q > (d.max || 50)) return `Please check the quantity for ${d.name}.`;
       if (d.sold) return `${d.name} has already sold. Please remove it from your cart.`;
       if (d.unique && q !== 1) return `${d.name} is one of a kind, so the quantity must be 1.`;
     }
