@@ -426,13 +426,16 @@ dialog::backdrop { background: rgba(20, 26, 69, .6); }
 
 /* story under the painting in the popup: hand-drawn green frame, 7 doodles round it */
 .story { grid-column: 1 / -1; padding: 44px 36px 48px; }
-.story-frame {
-  position: relative; max-width: 640px; margin: 0 auto; padding: 22px 26px;
-  border: 5px solid #3fae45; border-radius: 14px 10px 16px 8px / 9px 15px 10px 14px; background: #fff;
+.story-frame { position: relative; max-width: 640px; margin: 0 auto; padding: 30px 34px; }
+/* the frame is its own layer so the wobble filter bends only the border, not the words */
+.story-frame::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; background: #fff;
+  border: 7px solid var(--frame); border-radius: 46px 30px 52px 34px / 34px 50px 30px 48px; filter: url(#wobble);
 }
-.story-frame h3 { font-family: var(--display); color: #1f7a3a; font-size: 1.5rem; margin-bottom: 8px; }
+.story-frame > * { position: relative; z-index: 1; }
+.story-frame h3 { font-family: var(--display); color: var(--frame); font-size: 1.5rem; margin-bottom: 8px; }
 .story-frame p { line-height: 1.55; }
-.doodle { position: absolute; width: 52px; height: 52px; translate: -50% -50%; overflow: visible; pointer-events: none; }
-.doodle * { stroke: #0b3b34; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
-.doodle .a { fill: #3fae45; } .doodle .b { fill: #c8ec1a; } .doodle .c { fill: #bfe68a; } .doodle .e { fill: #1f7a3a; } .doodle .n { fill: none; }
+.doodle { position: absolute !important; z-index: 2; width: 52px; height: 52px; translate: -50% -50%; overflow: visible; pointer-events: none; }
+.doodle * { stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.doodle .a { fill: var(--c1); } .doodle .b { fill: var(--c2); } .doodle .c { fill: var(--c3); } .doodle .e { fill: var(--c4); } .doodle .n { fill: none; }
 @media (max-width: 760px) { .story { padding: 30px 22px 36px; } .doodle { width: 42px; height: 42px; } }

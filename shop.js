@@ -213,7 +213,7 @@
   const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const SPOTS = [[-1, '0', -12], [38, '0', 8], [98, '0', 14], [101, '45%', -8], [96, '100%', 10], [42, '100%', -6], [-1, '74%', 12]]; // [x %, y, rotation]: on the frame's corners and sides
   const storyBox = (p) => `<section class="story" aria-label="About ${esc(p.title)}">
-      <div class="story-frame"><h3>${esc(p.title)}</h3><p>${esc(p.story)}</p>${p.doodles.map((n, i) =>
+      <div class="story-frame" style="--frame:${p.colors.frame};--ink:${p.colors.ink};--c1:${p.colors.fills[0]};--c2:${p.colors.fills[1]};--c3:${p.colors.fills[2]};--c4:${p.colors.fills[3]}"><h3>${esc(p.title)}</h3><p>${esc(p.story)}</p>${p.doodles.map((n, i) =>
         `<svg class="doodle" viewBox="0 0 48 48" aria-hidden="true" style="left:${SPOTS[i][0]}%;top:${SPOTS[i][1]};rotate:${SPOTS[i][2]}deg">${window.Doodles[n]}</svg>`).join('')}</div></section>`;
 
   function openProduct(key) {
