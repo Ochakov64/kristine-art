@@ -164,10 +164,12 @@
   if (P.some((p) => p.sold)) $('[data-add="all-originals"]').disabled = true;
 
   // ---------------------------------------------------------------- limited edition prints + postcards
+  // limited edition print as it hangs: green frame, off-white mat, edition number bottom left, her signature bottom right
+  const framed = (src, alt) => `<div class="framed"><div class="mat"><img src="${src}" alt="${alt}"><div class="mat-note"><span class="num">1/11</span><span class="sig">KRISTINE</span></div></div></div>`;
   const printGrid = (size, price, label) => P.map((p, i) => `
     <div class="card print-card-wrap" data-reveal style="--delay:${(i % 4) * 0.09}s">
-      <button class="print-card" type="button" data-open="print:${p.id}:${size}" style="--r:${rand(-3, 3).toFixed(1)}deg" aria-label="View the ${label} of ${p.title}">
-        <img src="img/p${p.id}-sm.jpg" alt="${p.title}, ${label}" loading="lazy">
+      <button class="print-card${size === 'full' ? ' is-framed' : ''}" type="button" data-open="print:${p.id}:${size}" style="--r:${rand(-3, 3).toFixed(1)}deg" aria-label="View the ${label} of ${p.title}">
+        ${size === 'full' ? framed(`img/p${p.id}-sm.jpg`, `${p.title}, ${label}`) : `<img src="img/p${p.id}-sm.jpg" alt="${p.title}, ${label}" loading="lazy">`}
       </button>
       <div class="card-row"><h3>${p.title}</h3><span>${money(price)}</span></div>
     </div>`).join('');
@@ -203,8 +205,8 @@
 
   // ---------------------------------------------------------------- product popup
   const modal = $('#modal');
-  function gallery(imgs, alt, extra = '') {
-    return `<div><div class="g-stage"><img class="gallery-main" id="g-main" src="${imgs[0]}" alt="${alt}">${extra}</div>${imgs.length > 1 ? `<div class="thumbs">${imgs.map((src, i) =>
+  function gallery(imgs, alt, extra = '', hung = false) {
+    return `<div><div class="g-stage">${hung ? framed(imgs[0], alt) : `<img class="gallery-main" id="g-main" src="${imgs[0]}" alt="${alt}">`}${extra}</div>${imgs.length > 1 ? `<div class="thumbs">${imgs.map((src, i) =>
       `<button type="button" data-thumb="${src}" aria-pressed="${i === 0}" aria-label="Picture ${i + 1}"><img src="${src}" alt=""></button>`).join('')}</div>` : ''}</div>`;
   }
   const qty = (max = 50) => `<span class="qty"><button type="button" data-q="-1" aria-label="One fewer">−</button><output id="q" data-max="${max}">1</output><button type="button" data-q="1" aria-label="One more">+</button></span>`;
@@ -234,7 +236,7 @@
         <ul class="facts"><li>${P.length} paintings, one of one</li><li>Shipping included</li></ul></div>`;
     } else if (kind === 'print' && size === 'full') {
       const d = describe(C, key);
-      html = gallery([`img/p${id}.jpg`], `${p.title}, limited edition print`) + `<div class="info"><h2 id="modal-title">${p.title}</h2>
+      html = gallery([`img/p${id}.jpg`], `${p.title}, limited edition print`, '', true) + `<div class="info"><h2 id="modal-title">${p.title}</h2>
         <p class="price">${d.sold ? 'Sold out' : money(d.price)}</p>
         <div class="buy-row">${d.sold ? '' : qty(d.max)}<button class="btn" type="button" data-add-qty="${key}" ${d.sold ? 'disabled' : ''}>${d.sold ? 'Sold out' : 'Add to cart'}</button></div>
         <p class="desc"><strong>Limited edition print, hand signed and numbered.</strong> Giclée print on Photo Rag 308g heavyweight 100% cotton paper.</p>

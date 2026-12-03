@@ -258,7 +258,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; lett
   rotate: var(--r, 0deg);
   transition: rotate .3s var(--pop), translate .3s var(--pop), box-shadow .3s;
 }
-.print-card img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; }
+.print-card > img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; }
 .print-card:hover { rotate: 0deg; translate: 0 -8px; box-shadow: 10px 12px 0 var(--navy); }
 
 /* stickers: slapped on when they scroll in */
@@ -340,7 +340,8 @@ dialog::backdrop { background: rgba(20, 26, 69, .6); }
 .video-pop video { display: block; width: min(calc(100vw - 30px), 45dvh); aspect-ratio: 9 / 16; }
 .modal > .x { position: absolute; top: 12px; right: 12px; z-index: 2; }
 .modal-body { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(16px, 3vw, 36px); align-items: start; }
-.gallery-main { width: 100%; border: var(--edge); border-radius: 16px; background: var(--white); max-height: 70dvh; object-fit: contain; }
+.gallery-main { display: block; width: auto; max-width: 100%; height: auto; max-height: 70dvh; margin-inline: auto; border: var(--edge); border-radius: 16px; } /* hugs the picture: no white bars */
+.g-stage { width: fit-content; max-width: 100%; margin-inline: auto; }
 /* tattoo popup: the original photo + a note in the corner of the arms mockup, only while that picture is showing */
 .g-stage { position: relative; }
 .ref-shot { display: none; position: absolute; top: 12px; left: 12px; width: 30%; margin: 0; rotate: -4deg; } /* top left: over the paintings behind her, clear of her face, the tattoos and the close button */
@@ -439,3 +440,19 @@ dialog::backdrop { background: rgba(20, 26, 69, .6); }
 .doodle * { stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
 .doodle .a { fill: var(--c1); } .doodle .b { fill: var(--c2); } .doodle .c { fill: var(--c3); } .doodle .e { fill: var(--c4); } .doodle .n { fill: none; }
 @media (max-width: 760px) { .story { padding: 30px 22px 36px; } .doodle { width: 42px; height: 42px; } }
+
+/* limited edition print: green frame, off-white mat, number bottom left, signature bottom right (like Jobey's framed prints) */
+.framed {
+  padding: 9px; background: linear-gradient(135deg, #2f9d5a, #1e7a45); border-radius: 3px;
+  box-shadow: inset 0 0 0 3px #53bd7c, inset 0 0 0 5px #1a6b3c, 0 14px 28px rgba(20, 26, 69, .22);
+}
+.mat { background: #f8f5ec; padding: 9% 9% 4%; box-shadow: inset 0 0 6px rgba(0, 0, 0, .18); }
+.mat img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; border: 0; border-radius: 0; max-height: none; }
+.mat-note { display: flex; justify-content: space-between; align-items: baseline; margin-top: 3%; font-size: .62rem; color: #6b6b6b; }
+.mat-note .num { font-family: var(--body); }
+.mat-note .sig { font-family: "Caveat", cursive; font-weight: 600; font-size: 1.15em; letter-spacing: .08em; color: #3a3a4a; }
+.print-card.is-framed { padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; }
+.print-card.is-framed:hover { box-shadow: none; }
+.print-card.is-framed:hover .framed { box-shadow: inset 0 0 0 3px #53bd7c, inset 0 0 0 5px #1a6b3c, 0 20px 34px rgba(20, 26, 69, .3); }
+.g-stage > .framed { max-width: min(100%, calc((70dvh - 80px) * .72)); margin-inline: auto; }
+.g-stage > .framed .mat-note { font-size: .8rem; }
