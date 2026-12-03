@@ -3,7 +3,7 @@
   const money = (c) => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0 });
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rand = (a, b) => a + Math.random() * (b - a);
-  // marquee: each of the two halves must be wider than the screen, or a gap shows before it loops (7 x 612px covers 4K)
+  // marquee: each of the two halves must be wider than the screen, or a gap shows before it loops (7 x 800px covers 4K)
   document.querySelectorAll('.marquee-track span').forEach((s) => { s.textContent = s.textContent.repeat(7); });
   const C = await (await fetch('products.json')).json();
   const P = C.paintings;

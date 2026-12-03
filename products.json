@@ -1,8 +1,8 @@
 {
   "currency": "usd",
   "prices": {
-    "original": 55000,
-    "allOriginals": 600000,
+    "original": 85000,
+    "allOriginals": 1000000,
     "printPostcard": 800,
     "printFull": 15000,
     "stickerSheet": 1100,
