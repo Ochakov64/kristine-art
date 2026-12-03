@@ -357,6 +357,7 @@ dialog::backdrop { background: rgba(20, 26, 69, .6); }
 .thumbs img { aspect-ratio: 1; object-fit: cover; width: 100%; }
 .info h2 { font-size: clamp(2rem, 4vw, 3rem); color: var(--purple); padding-right: 40px; }
 .info .price { font-family: var(--display); font-size: 2.2rem; margin: 10px 0; }
+.info .price .cur { font-size: .5em; letter-spacing: .04em; vertical-align: .35em; }
 .info .desc { margin-bottom: 18px; }
 .buy-row + .desc { margin-top: 24px; } /* limited edition popup: description under the buy buttons */
 .qty { display: inline-flex; align-items: center; border: var(--edge); border-radius: 99px; background: var(--white); margin-right: 10px; }

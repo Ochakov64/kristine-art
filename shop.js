@@ -218,47 +218,48 @@
       <div class="story-frame" style="--frame:${p.colors.frame};--ink:${p.colors.ink};--c1:${p.colors.fills[0]};--c2:${p.colors.fills[1]};--c3:${p.colors.fills[2]};--c4:${p.colors.fills[3]}"><h3>${esc(p.title)}</h3><p>${esc(p.story)}</p>${p.doodles.map((n, i) =>
         `<svg class="doodle" viewBox="0 0 48 48" aria-hidden="true" style="left:${SPOTS[i][0]}%;top:${SPOTS[i][1]};rotate:${SPOTS[i][2]}deg">${window.Doodles[n]}</svg>`).join('')}</div></section>`;
 
+  const usd = (c) => `${money(c)} <span class="cur">USD</span>`; // popup prices name the currency
   function openProduct(key) {
     const [kind, id, size] = key.split(':');
     const p = P.find((x) => x.id === id);
     let html;
     if (kind === 'original') {
       html = gallery([`img/p${id}.jpg`], p.title) + `<div class="info"><h2 id="modal-title">${p.title}</h2>
-        <p class="price">${p.sold ? 'Sold' : money(C.prices.original)}</p>
+        <p class="price">${p.sold ? 'Sold' : usd(C.prices.original)}</p>
         <p class="desc">Original painting. One of one.</p>
         <button class="btn" type="button" data-add="original:${id}" ${p.sold ? 'disabled' : ''}>${p.sold ? 'Sold' : 'Add to cart'}</button>
         <ul class="facts"><li>30 × 45 cm</li><li>Signed, Kristine ’26</li><li>Shipping included</li></ul></div>`;
     } else if (kind === 'all-originals') {
       html = gallery(P.map((x) => `img/p${x.id}.jpg`), 'All original paintings') + `<div class="info"><h2 id="modal-title">The whole set</h2>
-        <p class="price">${money(C.prices.allOriginals)}</p>
+        <p class="price">${usd(C.prices.allOriginals)}</p>
         <p class="desc">All ${P.length} original paintings, 30 × 45 cm each.</p>
         <button class="btn" type="button" data-add="all-originals" ${P.some((x) => x.sold) ? 'disabled' : ''}>Add the set to cart</button>
         <ul class="facts"><li>${P.length} paintings, one of one</li><li>Shipping included</li></ul></div>`;
     } else if (kind === 'print' && size === 'full') {
       const d = describe(C, key);
       html = gallery([`img/p${id}.jpg`], `${p.title}, limited edition print`, '', true) + `<div class="info"><h2 id="modal-title">${p.title}</h2>
-        <p class="price">${d.sold ? 'Sold out' : money(d.price)}</p>
+        <p class="price">${d.sold ? 'Sold out' : usd(d.price)}</p>
         <div class="buy-row">${d.sold ? '' : qty(d.max)}<button class="btn" type="button" data-add-qty="${key}" ${d.sold ? 'disabled' : ''}>${d.sold ? 'Sold out' : 'Add to cart'}</button></div>
         <p class="desc"><strong>Limited edition print, hand signed and numbered.</strong> Giclée print on Photo Rag 308g heavyweight 100% cotton paper.</p>
         <p class="desc"><strong>Sold unframed.</strong> To keep shipping costs down, prints ship rolled in a protective tube. <strong>Suggested frame:</strong> floated in an acrylic box frame.</p>
         <ul class="facts"><li>Limited edition of 11</li><li>Hand signed and numbered, with certificate of authentication</li><li>30 × 45 cm (11.8 × 17.7 in), same size as the painting</li><li>Free worldwide shipping</li></ul></div>`;
     } else if (kind === 'print' && size === 'postcard') {
       html = gallery([`img/p${id}.jpg`], `${p.title}, postcard`) + `<div class="info"><h2 id="modal-title">${p.title}</h2>
-        <p class="price">${money(C.prices.printPostcard)}</p>
+        <p class="price">${usd(C.prices.printPostcard)}</p>
         <p class="desc">Postcard of the painting.</p>
         <div class="buy-row">${qty()}<button class="btn" type="button" data-add-qty="print:${id}:postcard">Add to cart</button></div>
         <ul class="facts"><li>10 × 15 cm (3.9 × 5.9 in)</li><li>Free worldwide shipping</li></ul></div>`;
     } else if (kind === 'sticker') {
       const s = C.stickerSheets.find((x) => x.id === id);
       html = gallery([`img/stickers-${id}.jpg`, `img/stickers-${id}-flat.jpg`], `${s.title}: A5 sheet with 4 stickers`) + `<div class="info"><h2 id="modal-title">${s.title}</h2>
-        <p class="price">${money(C.prices.stickerSheet)}</p>
+        <p class="price">${usd(C.prices.stickerSheet)}</p>
         <p class="desc">A5 glossy sticker sheet with 4 stickers of the paintings.</p>
         <div class="buy-row">${qty()}<button class="btn" type="button" data-add-qty="sticker:${id}">Add to cart</button></div>
         <ul class="facts"><li>A5, 14.8 × 21 cm</li><li>4 stickers</li><li>Shipping included</li></ul></div>`;
     } else if (kind === 'tattoos') {
       html = gallery(['img/tattoos-arms.jpg', 'img/tattoos-sheet.jpg', 'img/tattoos-hand.jpg', 'img/tattoos-sheet-flat.jpg'], 'Temporary tattoos of the paintings on Kristine\'s arms',
         '<figure class="ref-shot"><img src="img/tattoos-arms-original.jpg" alt="The original photo: Kristine with her old flash tattoos"><figcaption>That’s a mockup but you get the point</figcaption></figure>') + `<div class="info"><h2 id="modal-title">Temporary tattoos</h2>
-        <p class="price">${money(C.prices.tattooPack)}</p>
+        <p class="price">${usd(C.prices.tattooPack)}</p>
         <p class="desc">A pack of 12 temporary tattoos of the paintings.</p>
         <div class="buy-row">${qty()}<button class="btn" type="button" data-add-qty="tattoos">Add to cart</button></div>
         <ul class="facts"><li>12 tattoos per pack</li><li>Shipping included</li></ul></div>`;
