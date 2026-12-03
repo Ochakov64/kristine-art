@@ -3,6 +3,22 @@ const assert = require('assert');
 const { describe, problem } = require('../catalog.js');
 const fn = require('../netlify/functions/checkout.js');
 const stock = require('../netlify/functions/stock.js');
+const hook = require('../netlify/functions/stripe-webhook.js');
+
+// webhook: only correctly signed, fresh Stripe requests get through
+const crypto = require('crypto');
+const sign = (body, t, secret = 'whsec_x') => `t=${t},v1=${crypto.createHmac('sha256', secret).update(`${t}.${body}`).digest('hex')}`;
+const now = 1_800_000_000;
+assert.ok(hook.verified('{"a":1}', sign('{"a":1}', now), 'whsec_x', now));
+assert.ok(!hook.verified('{"a":2}', sign('{"a":1}', now), 'whsec_x', now)); // body changed
+assert.ok(!hook.verified('{"a":1}', sign('{"a":1}', now, 'whsec_other'), 'whsec_x', now)); // wrong secret
+assert.ok(!hook.verified('{"a":1}', sign('{"a":1}', now - 600), 'whsec_x', now)); // replayed later
+assert.ok(!hook.verified('{"a":1}', undefined, 'whsec_x', now));
+const mail = hook.orderEmail({ items: [{ name: 'Victoria 01 (postcard, 10 × 15 cm)', quantity: 2, amount: 1600 }, { name: '<b>x</b>', quantity: 1, amount: 50 }], total: 1650, ship: null });
+assert.match(mail, /Victoria 01 \(postcard, 10 × 15 cm\) × 2/);
+assert.match(mail, /img\/p01-sm\.jpg/); // picture found from the product name
+assert.match(mail, /\$16\.50/);
+assert.ok(!mail.includes('<b>x</b>')); // names are escaped
 
 const c = {
   currency: 'usd',
