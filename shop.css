@@ -448,8 +448,8 @@ dialog::backdrop { background: rgba(20, 26, 69, .6); }
 }
 .mat { background: #f8f5ec; padding: 9% 9% 4%; box-shadow: inset 0 0 6px rgba(0, 0, 0, .18); }
 .mat > img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; border: 0; border-radius: 0; max-height: none; }
-.mat-note { display: flex; justify-content: space-between; align-items: baseline; margin-top: 3%; font-size: .62rem; color: #6b6b6b; }
-.mat-note .num { font-family: var(--body); }
+.mat-note { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 3%; font-size: .62rem; color: #6b6b6b; }
+.mat-note .num { width: 12%; height: auto; } /* her handwritten 1/11 (img/edition.png) */
 .mat-note .sig { width: 46%; height: auto; } /* her own handwritten signature (img/signature.png) */
 .print-card.is-framed { padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; }
 .print-card.is-framed:hover { box-shadow: none; }
