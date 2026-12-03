@@ -132,7 +132,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; lett
 
 /* ---------- category tiles ---------- */
 .cats {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 2vw, 24px);
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(12px, 2vw, 24px);
   padding: 0 clamp(16px, 4vw, 40px) 48px;
   background: var(--purple);
 }
@@ -146,9 +146,10 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; lett
 .cat:hover { translate: -3px -3px; box-shadow: 9px 9px 0 var(--navy); }
 .cat-originals { background: var(--lime); }
 .cat-prints { background: var(--pink); }
+.cat-postcards { background: var(--lilac); }
 .cat-stickers { background: var(--yellow); }
 .cat-tattoos { background: var(--mint); }
-.cat-name { font-family: var(--display); font-size: clamp(1.6rem, 3.4vw, 2.6rem); line-height: 1; position: relative; }
+.cat-name { font-family: var(--display); font-size: clamp(1.5rem, 2.5vw, 2.3rem); line-height: 1; position: relative; }
 .cat-price { font-weight: 700; text-transform: uppercase; font-size: .85rem; letter-spacing: .05em; position: relative; }
 .cat-art {
   position: absolute; right: -4%; top: -6%; height: 74%; width: auto; max-width: 70%; object-fit: contain;
@@ -158,11 +159,14 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; lett
 }
 .cat:nth-child(2) .cat-art { animation-delay: -.8s; }
 .cat:nth-child(3) .cat-art { animation-delay: -1.6s; }
-.cat:nth-child(4) .cat-art { animation-delay: -2.4s; right: 2%; top: 4%; height: 64%; }
+.cat:nth-child(4) .cat-art { animation-delay: -2.4s; }
+.cat:nth-child(5) .cat-art { animation-delay: -3.2s; }
 .cat:hover .cat-art { translate: -6px -14px; rotate: -4deg; animation-play-state: paused; }
 @media (max-width: 760px) {
   .cats { grid-template-columns: 1fr 1fr; }
+  .cat:last-child { grid-column: span 2; min-height: 150px; } /* 5 tiles: the last one runs full width */
   .cat-art { height: 66%; }
+  .cat:last-child .cat-art { height: 96%; right: 8%; top: -4%; }
   .hide-sm { display: none; }
 }
 
