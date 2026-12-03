@@ -2,6 +2,7 @@
 const assert = require('assert');
 const { describe, problem } = require('../catalog.js');
 const fn = require('../netlify/functions/checkout.js');
+const stock = require('../netlify/functions/stock.js');
 
 const c = {
   currency: 'usd',
@@ -26,6 +27,12 @@ assert.match(problem(c, { 'print:01:full': 0 }), /quantity/);
 assert.match(problem(c, { 'print:01:full': 1.5 }), /quantity/);
 assert.match(problem(c, { 'print:01:full': 12 }), /quantity/); // edition of 11
 assert.equal(problem(c, { 'print:01:full': 11, 'print:01:postcard': 50 }), null);
+const sold9 = { ...c, paintings: [{ ...c.paintings[0], printsSold: 9 }] };
+assert.match(problem(sold9, { 'print:01:full': 3 }), /enough/);
+assert.doesNotMatch(problem(sold9, { 'print:01:full': 3 }), /\b2\b/); // never say how many are left
+assert.equal(problem(sold9, { 'print:01:full': 2 }), null);
+assert.equal(describe({ ...c, paintings: [{ ...c.paintings[0], printsSold: 11 }] }, 'print:01:full').sold, true);
+assert.match(problem({ ...c, paintings: [{ ...c.paintings[0], printsSold: 11 }] }, { 'print:01:full': 1 }), /sold/);
 assert.match(problem(c, { 'nope:1': 1 }), /no longer available/);
 assert.match(problem(c, { 'all-originals': 1 }), /sold/);
 assert.match(problem({ ...c, paintings: [c.paintings[0]] }, { 'all-originals': 1, 'original:01': 1 }), /full set/);
@@ -40,6 +47,8 @@ assert.equal(f.get('line_items[1][price_data][unit_amount]'), String(real.prices
 assert.equal(f.get('line_items[0][price_data][product_data][images][0]'), `https://example.com/img/p${id}-sm.jpg`);
 assert.equal(f.get('shipping_options[0][shipping_rate_data][fixed_amount][amount]'), '0');
 assert.ok(f.getAll('shipping_address_collection[allowed_countries][]').includes('US'));
+assert.equal(f.get(`metadata[print:${id}:full]`), '2'); // stock.js counts this
+assert.equal([...f.keys()].filter((x) => x.startsWith('metadata')).length, 1); // tattoos are not counted
 
 (async () => {
   delete process.env.STRIPE_SECRET_KEY;
@@ -48,9 +57,26 @@ assert.ok(f.getAll('shipping_address_collection[allowed_countries][]').includes(
   assert.equal((await fn.handler({ httpMethod: 'POST', body: JSON.stringify({ cart: { 'original:01': 3 } }) })).statusCode, 400);
   assert.equal((await fn.handler({ httpMethod: 'POST', body: JSON.stringify({ cart: { tattoos: 1 } }) })).statusCode, 503);
 
+  assert.deepEqual(await stock.printsSold(), {}); // no key yet: nothing sold
+
   process.env.STRIPE_SECRET_KEY = 'sk_test_x';
+  // two pages of completed sessions: 01 has sold 6 + 5 = 11 (sold out), 02 has sold 3
+  const pages = {
+    '': { has_more: true, data: [{ id: 'cs_a', metadata: { [`print:${id}:full`]: '6', 'print:02:full': '3' } }, { id: 'cs_b', metadata: {} }] },
+    cs_b: { has_more: false, data: [{ id: 'cs_c', metadata: { [`print:${id}:full`]: '5' } }] },
+  };
   let sent;
-  global.fetch = async (url, opts) => { sent = { url, opts }; return { ok: true, json: async () => ({ url: 'https://checkout.stripe.com/c/pay/x' }) }; };
+  global.fetch = async (url, opts = {}) => {
+    if (!opts.method) { assert.match(url, /status=complete/); return { ok: true, json: async () => pages[(url.match(/starting_after=(\w+)/) || [])[1] || ''] }; }
+    sent = { url, opts }; return { ok: true, json: async () => ({ url: 'https://checkout.stripe.com/c/pay/x' }) };
+  };
+  assert.deepEqual(await stock.printsSold(), { [id]: 11, '02': 3 });
+  const st = await stock.handler();
+  assert.equal(st.statusCode, 200);
+  assert.deepEqual(JSON.parse(st.body), [id]); // public: only which are sold out, no counts
+  assert.match(JSON.parse((await fn.handler({ httpMethod: 'POST', body: JSON.stringify({ cart: { [`print:${id}:full`]: 1 } }) })).body).error, /sold/);
+  assert.match(JSON.parse((await fn.handler({ httpMethod: 'POST', body: JSON.stringify({ cart: { 'print:02:full': 9 } }) })).body).error, /enough/);
+  assert.equal((await fn.handler({ httpMethod: 'POST', body: JSON.stringify({ cart: { 'print:02:full': 8 } }) })).statusCode, 200);
   const r = await fn.handler({ httpMethod: 'POST', body: JSON.stringify({ cart: { tattoos: 3 } }) });
   assert.equal(r.statusCode, 200);
   assert.equal(JSON.parse(r.body).url, 'https://checkout.stripe.com/c/pay/x');

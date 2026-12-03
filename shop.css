@@ -30,6 +30,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 img { display: block; max-width: 100%; }
+main { overflow-x: clip; } /* tiles start tilted / stickers start at 1.5x before they reveal: never widen the page on phones */
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 a { color: inherit; }
 h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; letter-spacing: .01em; }
@@ -60,7 +61,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; lett
   padding: 8px 16px; border-radius: 99px; border: var(--edge); white-space: nowrap;
 }
 .cart-btn.bump { animation: bump .45s var(--pop); }
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .nav-links { display: none; }
   .brand { font-size: 1.2rem; }
 }
@@ -224,7 +225,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; lett
   background: var(--pink); color: var(--white); font-family: var(--display); font-size: 1.3rem;
   padding: 4px 16px; rotate: 8deg; border: var(--edge); border-radius: 10px;
 }
-.card.is-sold .live { filter: saturate(.55); }
+.card.is-sold .live, .card.is-sold .print-card img { filter: saturate(.55); }
 
 /* the whole set: every painting side by side, popping in one after another */
 .all-set {
@@ -247,7 +248,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; lett
 
 /* prints: postcards with a white margin, dealt in on scroll */
 .print-card {
-  display: block; width: 100%; padding: 10px; background: var(--white);
+  position: relative; display: block; width: 100%; padding: 10px; background: var(--white);
   border: var(--edge); border-radius: 6px; box-shadow: var(--lift);
   rotate: var(--r, 0deg);
   transition: rotate .3s var(--pop), translate .3s var(--pop), box-shadow .3s;

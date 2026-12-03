@@ -20,7 +20,7 @@
     if (!d || d.sold) return toast('Sorry, that one has sold.');
     if (key === 'all-originals') for (const k of Object.keys(cart)) if (k.startsWith('original:')) delete cart[k];
     if (key.startsWith('original:') && cart['all-originals']) return toast('That painting is already in your cart with the full set.');
-    cart[key] = d.unique ? 1 : Math.min(d.max || 50, (cart[key] || 0) + qty);
+    cart[key] = d.unique ? 1 : Math.min(d.max ?? 50, (cart[key] || 0) + qty);
     save();
     $('.cart-btn').classList.remove('bump'); void $('.cart-btn').offsetWidth; $('.cart-btn').classList.add('bump');
     toast(`Added: ${d.name}`, true);
@@ -43,7 +43,7 @@
     const step = e.target.closest('[data-step]'), rm = e.target.closest('[data-remove]');
     if (step) {
       const k = step.dataset.step;
-      cart[k] = Math.max(0, Math.min(describe(C, k).max || 50, cart[k] + +step.dataset.by));
+      cart[k] = Math.max(0, Math.min(describe(C, k).max ?? 50, cart[k] + +step.dataset.by));
       if (!cart[k]) delete cart[k];
     }
     if (rm) delete cart[rm.dataset.remove];
@@ -173,6 +173,18 @@
     </div>`).join('');
   $('#grid-prints').innerHTML = printGrid('full', C.prices.printFull, 'limited edition print');
   $('#grid-postcards').innerHTML = printGrid('postcard', C.prices.printPostcard, 'postcard');
+  // limited edition: once all 11 of a print have sold (counted from Stripe), show it sold out. The page never learns how many are left.
+  fetch('/.netlify/functions/stock').then((r) => (r.ok ? r.json() : [])).then((soldOut) => {
+    P.filter((p) => soldOut.includes(p.id)).forEach((p) => {
+      p.printsSold = window.Catalog.EDITION;
+      const card = $(`[data-open="print:${p.id}:full"]`).closest('.card');
+      card.classList.add('is-sold');
+      card.querySelector('.print-card').insertAdjacentHTML('beforeend', '<span class="sold-tag">Sold out</span>');
+      card.querySelector('.card-row span').textContent = 'Sold out';
+    });
+    for (const k of Object.keys(cart)) if (describe(C, k).sold) delete cart[k];
+    save();
+  }).catch(() => {});
 
   // ---------------------------------------------------------------- stickers
   $('#grid-stickers').innerHTML = C.stickerSheets.map((s, i) => `
@@ -214,9 +226,10 @@
         <button class="btn" type="button" data-add="all-originals" ${P.some((x) => x.sold) ? 'disabled' : ''}>Add the set to cart</button>
         <ul class="facts"><li>${P.length} paintings, one of one</li><li>Shipping included</li></ul></div>`;
     } else if (kind === 'print' && size === 'full') {
+      const d = describe(C, key);
       html = gallery([`img/p${id}.jpg`], `${p.title}, limited edition print`) + `<div class="info"><h2 id="modal-title">${p.title}</h2>
-        <p class="price">${money(C.prices.printFull)}</p>
-        <div class="buy-row">${qty(11)}<button class="btn" type="button" data-add-qty="print:${id}:full">Add to cart</button></div>
+        <p class="price">${d.sold ? 'Sold out' : money(d.price)}</p>
+        <div class="buy-row">${d.sold ? '' : qty(d.max)}<button class="btn" type="button" data-add-qty="${key}" ${d.sold ? 'disabled' : ''}>${d.sold ? 'Sold out' : 'Add to cart'}</button></div>
         <p class="desc"><strong>Limited edition print, hand signed and numbered.</strong> Giclée print on Photo Rag 308g heavyweight 100% cotton paper.</p>
         <p class="desc"><strong>Sold unframed.</strong> To keep shipping costs down, prints ship rolled in a protective tube. <strong>Suggested frame:</strong> floated in an acrylic box frame.</p>
         <ul class="facts"><li>Limited edition of 11</li><li>Hand signed and numbered, with certificate of authentication</li><li>30 × 45 cm (11.8 × 17.7 in), same size as the painting</li><li>Free worldwide shipping</li></ul></div>`;
