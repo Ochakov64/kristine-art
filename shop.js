@@ -197,7 +197,7 @@
     </article>`).join('');
 
   // ---------------------------------------------------------------- tattoos: whole paintings stamped around
-  const stampSpots = [[3, 8, -12], [86, 6, 10], [6, 70, 8], [90, 62, -9], [18, 38, 14], [78, 34, -14]];
+  const stampSpots = [[6, 70, 8], [86, 6, 10], [3, 8, -12], [90, 62, -9], [18, 38, 14], [78, 34, -14]];
   $('#stamps').innerHTML = stampSpots.map(([x, y, r], i) =>
     `<img src="img/p${P[i % P.length].id}-sm.jpg" alt="" loading="lazy" style="--x:${x}%;--y:${y}%;--r:${r}deg;--delay:${i * 0.12}s">`).join('');
 

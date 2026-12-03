@@ -229,13 +229,13 @@ def sheet_flat(sheet, bg, out):
 
 
 # ---------------------------------------------------------------- temporary tattoos: whole paintings, not cut-outs
-TATTOO_ORDER = ["11", "09", "01", "05", "04", "03", "10", "06", "12", "08", "07", "02"]  # Kristine's sheet layout
+TATTOO_ORDER = ["11", "09", "03", "05", "04", "01", "10", "06", "12", "08", "07", "02"]  # Kristine's sheet layout
 
 # where the paintings sit on her arms in art/arms.jpg: (painting id, centre x, centre y, height px, rotation deg).
 # Each painting once, each one wholly on a single surface (upper arm, shoulder, forearm), clear of the hands,
 # the other arm, the straps and the leopard print, so nothing wraps onto another body part.
 ARM_TATTOOS = [
-    ("01", 272, 955, 120, -12),   # her right upper arm, left of the strap
+    ("03", 272, 955, 120, -12),   # her right upper arm, left of the strap
     ("05", 935, 965, 140, 8),     # left shoulder
     ("09", 1010, 1150, 130, 10),  # left upper arm, above the elbow
     ("06", 440, 1230, 130, -10),  # right forearm, below the hand with the pen
@@ -342,7 +342,7 @@ def main():
     sheet.save(f"{OUT}/tattoos-sheet-flat.jpg", quality=88, optimize=True, progressive=True)
     sheet_mockup(rounded(sheet, 30), (60, 22, 72), -5, f"{OUT}/tattoos-sheet.jpg")
     tattoo_on_skin(f"{ART}/arms.jpg", lit, ARM_TATTOOS, f"{OUT}/tattoos-arms.jpg")
-    tattoo_on_skin(f"{ART}/hand.jpg", lit, [("01", 850, 1110, 400, -4), ("02", 690, 1800, 300, -14)],
+    tattoo_on_skin(f"{ART}/hand.jpg", lit, [("03", 850, 1110, 400, -4), ("02", 690, 1800, 300, -14)],
                    f"{OUT}/tattoos-hand.jpg", ink=(0.8, 0.88))
     logo()
     print("done")
