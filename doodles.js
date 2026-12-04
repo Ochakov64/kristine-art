@@ -1,5 +1,5 @@
 // Little flat doodles in shades of green, drawn on a 48 x 48 grid. Outline + fills come from CSS (.doodle .a/.b/.c/.e/.n).
-// products.json lists 7 of these names per painting; shop.js scatters them round the story's frame.
+// products.json lists 7 of these names per painting; doodleFrame (bottom) scatters them round the story's frame.
 window.Doodles = (() => {
   const thick = (d, w, c) => `<path class="n" d="${d}" style="stroke-width:${w + 4}"/><path class="n" d="${d}" style="stroke-width:${w};stroke:${c}"/>`;
   return {
@@ -75,3 +75,11 @@ window.Doodles = (() => {
     pen: '<path class="a" d="M8 40l4-12L34 6l8 8L20 36z"/><path class="n" d="M30 10l8 8"/>',
   };
 })();
+
+// A wobbly frame in a painting's colours with its 7 doodles round the edge (shop popups and quiz results).
+window.doodleFrame = (p, inner) => {
+  const SPOTS = [[-1, '0', -12], [38, '0', 8], [98, '0', 14], [101, '45%', -8], [96, '100%', 10], [42, '100%', -6], [-1, '74%', 12]]; // [x %, y, rotation]: on the frame's corners and sides
+  const c = p.colors;
+  return `<div class="story-frame" style="--frame:${c.frame};--ink:${c.ink};--c1:${c.fills[0]};--c2:${c.fills[1]};--c3:${c.fills[2]};--c4:${c.fills[3]}">${inner}${p.doodles.map((n, i) =>
+    `<svg class="doodle" viewBox="0 0 48 48" aria-hidden="true" style="left:${SPOTS[i][0]}%;top:${SPOTS[i][1]};rotate:${SPOTS[i][2]}deg">${window.Doodles[n]}</svg>`).join('')}</div>`;
+};

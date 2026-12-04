@@ -109,5 +109,20 @@ assert.equal([...f.keys()].filter((x) => x.startsWith('metadata')).length, 1); /
   const orig = console.error; console.error = () => {};
   assert.equal((await fn.handler({ httpMethod: 'POST', body: JSON.stringify({ cart: { tattoos: 1 } }) })).statusCode, 502);
   console.error = orig;
-  console.log('all checks passed');
+  // quiz: the 12 ladies match the paintings, answering fully in character gets you that lady, and random answers spread fairly
+const quiz = require('../quiz.js');
+const paintings = require('../products.json').paintings.map((p) => p.id);
+assert.deepStrictEqual(Object.keys(quiz.LADIES).sort(), paintings);
+assert.strictEqual(new Set(Object.values(quiz.LADIES).map((L) => L.traits)).size, 12); // no two ladies share a trait pattern
+quiz.TRAITS.forEach((_, t) => assert.strictEqual(quiz.QUESTIONS.filter((q) => q[1] === t).length, 3)); // result() divides by 9
+for (const [id, L] of Object.entries(quiz.LADIES)) for (const strength of [3, 2])
+  assert.strictEqual(quiz.result(quiz.QUESTIONS.map(([, t, s]) => strength * s * (L.traits[t] === '1' ? 1 : -1))).lady, id);
+let seed = 7; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+const tally = {};
+for (let i = 0; i < 60000; i++) { const { lady } = quiz.result(quiz.QUESTIONS.map(() => Math.floor(rnd() * 7) - 3)); tally[lady] = (tally[lady] || 0) + 1; }
+const shares = Object.fromEntries(paintings.map((id) => [id, +((tally[id] || 0) / 600).toFixed(1)]));
+for (const [id, share] of Object.entries(shares)) assert.ok(share > 4 && share < 13, `quiz: lady ${id} comes up ${share}% of the time`);
+console.log('quiz shares (% of random answer sets):', JSON.stringify(shares));
+
+console.log('all checks passed');
 })();

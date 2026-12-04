@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which green lady are you? · Kristine Stefanija</title>
+  <meta name="description" content="15 questions, 12 green ladies. Find out which of Kristine Stefanija’s green ladies you are.">
+  <meta property="og:title" content="Which green lady are you?">
+  <meta property="og:description" content="15 questions, 12 green ladies. Find out which one you are.">
+  <meta property="og:image" content="https://www.kristinestefanija.com/img/p11.jpg">
+  <link rel="icon" href="/img/logo.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shop.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wobble" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter></svg>
+
+  <div class="announce">Hi legend, my name’s Kristine and I’m excited to see you! Choose whatever art and form of enjoying it speaks to you – shipping is on me!</div>
+
+  <header class="nav">
+    <a class="brand" href="/"><img src="/img/email/drop-signature.png" alt="Kristine Stefanija" width="600" height="79"></a>
+    <nav class="nav-links" aria-label="Shop categories">
+      <a href="/#originals">Originals</a>
+      <a href="/#prints">Prints</a>
+      <a href="/#postcards">Postcards</a>
+      <a href="/#stickers">Stickers</a>
+      <a href="/#tattoos">Tattoos</a>
+    </nav>
+    <div class="nav-end">
+      <a class="quiz-btn" href="/quiz/" aria-current="page">Quiz</a>
+      <a class="cart-btn" href="/">Shop</a>
+    </div>
+  </header>
+
+  <main class="quiz">
+    <section class="quiz-intro">
+      <h1>Which green lady are you?</h1>
+      <p>15 questions. 12 green ladies. One brutally honest result. Answer with your gut, not with who you’d like to be.</p>
+      <div class="quiz-faces" aria-hidden="true">
+        <img src="/img/p01-sticker.webp" alt=""><img src="/img/p04-sticker.webp" alt=""><img src="/img/p07-sticker.webp" alt="">
+        <img src="/img/p10-sticker.webp" alt=""><img src="/img/p11-sticker.webp" alt=""><img src="/img/p12-sticker.webp" alt="">
+      </div>
+    </section>
+
+    <form id="quiz-form" class="quiz-wrap">
+      <div class="questions"></div>
+      <div class="quiz-submit"><button class="btn btn-big" type="submit" disabled>Show me my green lady</button></div>
+      <div class="progress" id="progress"><span class="progress-text">0 of 15</span></div>
+    </form>
+
+    <div id="result" hidden></div>
+  </main>
+
+  <footer class="foot">
+    <p class="foot-small">© Kristine Stefanija · <a href="/">Back to the shop</a></p>
+  </footer>
+
+  <script src="/catalog.js"></script>
+  <script src="/doodles.js"></script>
+  <script src="/quiz.js"></script>
+</body>
+</html>

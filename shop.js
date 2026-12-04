@@ -213,10 +213,7 @@
 
   // her story for a painting, in a hand-drawn green frame with 7 doodles round it (shown only inside the popup)
   const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const SPOTS = [[-1, '0', -12], [38, '0', 8], [98, '0', 14], [101, '45%', -8], [96, '100%', 10], [42, '100%', -6], [-1, '74%', 12]]; // [x %, y, rotation]: on the frame's corners and sides
-  const storyBox = (p) => `<section class="story" aria-label="About ${esc(p.title)}">
-      <div class="story-frame" style="--frame:${p.colors.frame};--ink:${p.colors.ink};--c1:${p.colors.fills[0]};--c2:${p.colors.fills[1]};--c3:${p.colors.fills[2]};--c4:${p.colors.fills[3]}"><h3>${esc(p.title)}</h3><p>${esc(p.story)}</p>${p.doodles.map((n, i) =>
-        `<svg class="doodle" viewBox="0 0 48 48" aria-hidden="true" style="left:${SPOTS[i][0]}%;top:${SPOTS[i][1]};rotate:${SPOTS[i][2]}deg">${window.Doodles[n]}</svg>`).join('')}</div></section>`;
+  const storyBox = (p) => `<section class="story" aria-label="About ${esc(p.title)}">${window.doodleFrame(p, `<h3>${esc(p.title)}</h3><p>${esc(p.story)}</p>`)}</section>`;
 
   const usd = (c) => `${money(c)} <span class="cur">USD</span>`; // popup prices name the currency
   // originals popup, laid out like Jobey's: tax line under the price, details in bold, then a list with icons
@@ -344,6 +341,10 @@
   if (status === 'success') { cart = {}; save(); toast('Thank you! Your order is in. A receipt is on its way to your email.'); }
   if (status === 'cancelled') toast('Checkout cancelled. Your cart is saved.');
   if (status) history.replaceState(null, '', location.pathname);
+
+  // /?open=print:11:full opens that product (links from the quiz results)
+  const want = new URLSearchParams(location.search).get('open');
+  if (want && describe(C, want)) { openProduct(want); history.replaceState(null, '', location.pathname); }
 
   renderCart();
 })();
