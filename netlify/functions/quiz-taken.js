@@ -11,23 +11,25 @@ const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 // keep only what the quiz sends, trimmed; null if it isn't a real quiz result
 function clean(b) {
   const name = typeof b.name === 'string' ? b.name.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 40) : '';
-  const ig = typeof b.instagram === 'string' ? b.instagram.trim().replace(/^@/, '') : '';
+  const email = typeof b.email === 'string' ? b.email.trim() : '';
   const traits = Array.isArray(b.traits) && b.traits.length === TRAITS.length
     && b.traits.every((x) => typeof x === 'number' && Math.abs(x) <= 1) ? b.traits : null;
-  if (!name || !Object.hasOwn(LADIES, b.lady) || !traits) return null;
-  return { name, instagram: /^[A-Za-z0-9._]{1,30}$/.test(ig) ? ig : '', lady: b.lady, traits };
+  if (!name || email.length > 254 || !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email) || !Object.hasOwn(LADIES, b.lady) || !traits) return null;
+  return { name, email, lady: b.lady, traits };
 }
 
-function takerEmail({ name, instagram, lady, traits }) {
+// replying to the note writes straight to the person who took the quiz
+function takerEmail({ name, email, lady, traits }) {
   const first = paintings.find((p) => p.id === lady).title.split(' ')[0];
   return {
     subject: `${name} took the quiz: ${first}`,
+    reply_to: email,
     html: `<div style="font-family: Arial, sans-serif; font-size: 15px; line-height: 1.5; color: #141a45;">
   <h2 style="margin: 0 0 12px;">${esc(name)} is ${first}, ${LADIES[lady].nick}</h2>
-  <p style="margin: 0;">${instagram ? `Instagram: <a href="https://www.instagram.com/${instagram}/">@${instagram}</a>` : 'No Instagram given.'}</p>
+  <p style="margin: 0;">Email: <a href="mailto:${esc(email)}">${esc(email)}</a></p>
   <h3 style="margin: 20px 0 6px;">Their traits</h3>
   <p style="margin: 0;">${readTraits(traits, lady).join('<br>')}</p>
-  <p style="margin: 20px 0 0; color: #6b6b80; font-size: 13px;">Sent by the quiz at kristinestefanija.com/quiz</p>
+  <p style="margin: 20px 0 0; color: #6b6b80; font-size: 13px;">Sent by the quiz at kristinestefanija.com/quiz. Reply to this email to write to ${esc(name)}.</p>
 </div>`,
   };
 }

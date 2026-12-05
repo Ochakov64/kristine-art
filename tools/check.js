@@ -123,19 +123,21 @@ for (let i = 0; i < 60000; i++) { const { lady } = quiz.result(quiz.QUESTIONS.ma
 const shares = Object.fromEntries(paintings.map((id) => [id, +((tally[id] || 0) / 600).toFixed(1)]));
 for (const [id, share] of Object.entries(shares)) assert.ok(share > 4 && share < 13, `quiz: lady ${id} comes up ${share}% of the time`);
 console.log('quiz shares (% of random answer sets):', JSON.stringify(shares));
-// quiz-taken: only real quiz results get through, names are cleaned and escaped in Kristine's email
+// quiz-taken: only real quiz results with a name and an email get through; both are escaped in Kristine's note
 const taken = require('../netlify/functions/quiz-taken.js');
 const tr = [0.8, -0.3, 1, 0, -1];
-assert.deepStrictEqual(taken.clean({ name: '  Anna ', instagram: '@anna.k_1', lady: '11', traits: tr }), { name: 'Anna', instagram: 'anna.k_1', lady: '11', traits: tr });
-assert.strictEqual(taken.clean({ name: 'Anna', instagram: 'not a handle!', lady: '11', traits: tr }).instagram, '');
-assert.strictEqual(taken.clean({ name: 'x'.repeat(99), lady: '11', traits: tr }).name.length, 40);
-for (const bad of [{ name: '', lady: '11', traits: tr }, { name: 'A', lady: '13', traits: tr }, { name: 'A', lady: 'toString', traits: tr },
-  { name: 'A', lady: '11', traits: [1, 2, 3, 4, 5] }, { name: 'A', lady: '11', traits: ['1', 0, 0, 0, 0] }, { name: 'A', lady: '11' }])
+assert.deepStrictEqual(taken.clean({ name: '  Anna ', email: ' anna@example.com ', lady: '11', traits: tr }), { name: 'Anna', email: 'anna@example.com', lady: '11', traits: tr });
+assert.strictEqual(taken.clean({ name: 'x'.repeat(99), email: 'a@b.co', lady: '11', traits: tr }).name.length, 40);
+for (const bad of [{ name: '', email: 'a@b.co', lady: '11', traits: tr }, { name: 'A', lady: '11', traits: tr }, { name: 'A', email: 'nope', lady: '11', traits: tr },
+  { name: 'A', email: 'a@b', lady: '11', traits: tr }, { name: 'A', email: '<a@b.co>', lady: '11', traits: tr }, { name: 'A', email: 'a@b.co', lady: '13', traits: tr },
+  { name: 'A', email: 'a@b.co', lady: 'toString', traits: tr }, { name: 'A', email: 'a@b.co', lady: '11', traits: [1, 2, 3, 4, 5] },
+  { name: 'A', email: 'a@b.co', lady: '11', traits: ['1', 0, 0, 0, 0] }, { name: 'A', email: 'a@b.co', lady: '11' }])
   assert.strictEqual(taken.clean(bad), null, JSON.stringify(bad));
-const note = taken.takerEmail(taken.clean({ name: '<b>Anna</b>', instagram: 'anna', lady: '11', traits: tr }));
+const note = taken.takerEmail(taken.clean({ name: '<b>Anna</b>', email: 'anna@example.com', lady: '11', traits: tr }));
 assert.strictEqual(note.subject, '<b>Anna</b> took the quiz: Gortensia'); // subject is plain text, not HTML
+assert.strictEqual(note.reply_to, 'anna@example.com');
 assert.ok(note.html.includes('&lt;b&gt;Anna&lt;/b&gt; is Gortensia, The Jugaad Queen') && !note.html.includes('<b>Anna'));
-assert.ok(note.html.includes('instagram.com/anna/') && note.html.includes('90% Globetrotter') && note.html.includes('100% Sweatpants'));
+assert.ok(note.html.includes('mailto:anna@example.com') && note.html.includes('90% Globetrotter') && note.html.includes('100% Sweatpants'));
 assert.ok(note.html.includes('50% Sweetheart')); // dead even reads as her side (Gortensia is a sweetheart)
 
 console.log('all checks passed');

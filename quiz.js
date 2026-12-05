@@ -161,7 +161,7 @@
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const r = result(QUESTIONS.map((_, i) => Number(form[`q${i}`].value)));
-    const who = { name: $('#who-name').value.trim(), instagram: $('#who-ig').value.trim() };
+    const who = { name: $('#who-name').value.trim(), email: $('#who-email').value.trim() };
     // tell Kristine who took it (netlify/functions/quiz-taken.js); the result never waits for it
     fetch('/.netlify/functions/quiz-taken', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...who, lady: r.lady, traits: r.traits }) }).catch(() => {});
@@ -177,9 +177,9 @@
   out.addEventListener('click', (e) => {
     if (e.target.closest('[data-share]')) shareStory();
     if (!e.target.closest('[data-retake]')) return;
-    const keep = [$('#who-name').value, $('#who-ig').value];
+    const keep = [$('#who-name').value, $('#who-email').value];
     form.reset();
-    [$('#who-name').value, $('#who-ig').value] = keep; // no need to type your name twice
+    [$('#who-name').value, $('#who-email').value] = keep; // no need to type them twice
     form.querySelectorAll('.q').forEach((q) => q.classList.remove('done'));
     form.querySelector('[type=submit]').disabled = true;
     bar.style.setProperty('--p', '0%'); $('.progress-text').textContent = `0 of ${QUESTIONS.length}`;
