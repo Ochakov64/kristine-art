@@ -572,3 +572,13 @@ dialog::backdrop { background: rgba(20, 26, 69, .6); }
 .pick-price { font-family: var(--display); font-size: 1.3rem; }
 .res-runner { text-align: center; font-size: 1.1rem; margin: 8px 0 24px; }
 .res-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.res-share { display: grid; grid-template-columns: clamp(120px, 20vw, 180px) 1fr; grid-template-areas: "pic text" "pic btn"; gap: 16px 28px; align-items: center; }
+.share-frame { grid-area: pic; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: var(--frame); border: 3px solid var(--navy); }
+.share-frame img { width: 100%; height: 100%; object-fit: cover; }
+.share-text { grid-area: text; align-self: end; }
+.res-share .btn { grid-area: btn; justify-self: start; align-self: start; }
+@media (max-width: 640px) {
+  .res-share { grid-template-columns: 1fr; grid-template-areas: "pic" "text" "btn"; text-align: center; }
+  .share-frame { width: 150px; justify-self: center; }
+  .res-share .btn { justify-self: center; }
+}

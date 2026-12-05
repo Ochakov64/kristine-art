@@ -124,6 +124,13 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const money = (c) => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0 });
   const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]);
+  const pct = (x) => Math.round(50 + 50 * Math.abs(x));
+  // the user's (up to) 3 strongest traits that lean the same way as their lady's
+  const strongest = (traits, L) => traits.map((x, t) => ({ x, t, right: x > 0 }))
+    .filter((o) => o.x !== 0 && o.right === (L.traits[o.t] === '1'))
+    .sort((a, b) => Math.abs(b.x) - Math.abs(a.x)).slice(0, 3);
+  const PHONE = matchMedia('(pointer: coarse)').matches; // phones get the share sheet (Instagram > Story), computers a download
+  let story; // Promise<File>: the result as a 1080 x 1920 Instagram story picture, made as soon as the result shows
   const SCALE = [[3, 'Strongly agree'], [2, 'Agree'], [1, 'Slightly agree'], [0, 'Neutral'], [-1, 'Slightly disagree'], [-2, 'Disagree'], [-3, 'Strongly disagree']];
   const form = $('#quiz-form'), out = $('#result'), bar = $('#progress');
   const catalog = fetch('/products.json').then((r) => r.json());
@@ -149,12 +156,17 @@
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const r = result(QUESTIONS.map((_, i) => Number(form[`q${i}`].value)));
-    out.innerHTML = render(r, await catalog);
+    const C = await catalog;
+    out.innerHTML = render(r, C);
+    story = makeStory(r, C);
+    story.then((f) => { const img = $('.share-frame img'); img.src = URL.createObjectURL(f); img.hidden = false; })
+      .catch((err) => { console.error(err); $('.res-share').remove(); }); // no picture, no share card
     form.hidden = true; $('.quiz-intro').hidden = true; out.hidden = false;
     scrollTo({ top: 0, behavior: 'auto' });
   });
 
   out.addEventListener('click', (e) => {
+    if (e.target.closest('[data-share]')) shareStory();
     if (!e.target.closest('[data-retake]')) return;
     form.reset();
     form.querySelectorAll('.q').forEach((q) => q.classList.remove('done'));
@@ -164,14 +176,76 @@
     scrollTo({ top: 0, behavior: 'auto' });
   });
 
+  async function shareStory() {
+    const file = await story;
+    if (PHONE && navigator.canShare && navigator.canShare({ files: [file] })) {
+      // the picture only: Instagram drops the image when text or a link comes with it
+      try { return void (await navigator.share({ files: [file] })); } catch (err) { if (err.name === 'AbortError') return; }
+    }
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+
+  // 1080 x 1920 story picture in her colour: signature, sticker, name, title, the user's top traits, where to take the quiz.
+  // Instagram covers roughly the top 150 px and bottom 250 px with its own buttons, so everything sits between.
+  async function makeStory({ traits, lady }, C) {
+    const L = LADIES[lady], p = C.paintings.find((x) => x.id === lady), name = p.title.split(' ')[0];
+    const load = (src) => { const i = new Image(); i.src = src; return i.decode().then(() => i); };
+    const [sticker, sig] = await Promise.all([load(`/img/p${lady}-sticker.webp`), load('/img/email/drop-signature.png'),
+      document.fonts.load('100px "Bagel Fat One"'), document.fonts.load('700 40px Poppins')]);
+    const W = 1080, H = 1920, cv = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = cv.getContext('2d');
+    const fit = (weight, size, family, text, max) => { do g.font = `${weight} ${size}px ${family}`; while (g.measureText(text).width > max && (size -= 4) > 20); };
+    const NAVY = '#141a45', LIME = '#c8ec1a', PINK = '#ffc2e0';
+
+    g.fillStyle = p.colors.frame; g.fillRect(0, 0, W, H);
+    const glow = g.createRadialGradient(W / 2, 640, 40, W / 2, 640, 760);
+    glow.addColorStop(0, 'rgba(255,255,255,.22)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, W, H);
+    g.textAlign = 'center';
+    g.drawImage(sig, (W - 560) / 2, 160, 560, (560 * sig.height) / sig.width);
+    g.fillStyle = PINK; g.font = '700 38px Poppins'; g.fillText('WHICH GREEN LADY ARE YOU?', W / 2, 300);
+
+    const sh = 620, sw = (sh * sticker.width) / sticker.height;
+    g.save(); g.translate(W / 2, 650); g.rotate(-0.07);
+    g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 40; g.shadowOffsetY = 16;
+    g.drawImage(sticker, -sw / 2, -sh / 2, sw, sh); g.restore();
+
+    g.fillStyle = PINK; g.font = '700 42px Poppins'; g.fillText('MY GREEN LADY IS', W / 2, 1040);
+    fit('400', 200, '"Bagel Fat One"', name, 940);
+    g.fillStyle = NAVY; g.fillText(name, W / 2 + 10, 1215); g.fillStyle = LIME; g.fillText(name, W / 2, 1205);
+    fit('400', 68, '"Bagel Fat One"', L.nick, 960); g.fillStyle = '#fff'; g.fillText(L.nick, W / 2, 1295);
+
+    // top traits as lime pills, wrapped onto as many centred rows as they need
+    g.font = '700 38px Poppins';
+    const chips = strongest(traits, L).map((o) => `${pct(o.x)}% ${TRAITS[o.t][o.right ? 1 : 0]}`), cw = chips.map((t) => g.measureText(t).width + 56);
+    const rows = [];
+    chips.forEach((_, i) => { const r = rows[rows.length - 1]; if (r && r.reduce((n, j) => n + cw[j] + 20, cw[i]) <= 960) r.push(i); else rows.push([i]); });
+    rows.forEach((r, k) => {
+      let x = (W - r.reduce((n, j) => n + cw[j] + 20, -20)) / 2;
+      const y = 1350 + k * 100;
+      for (const j of r) {
+        g.beginPath(); g.roundRect(x, y, cw[j], 80, 40);
+        g.fillStyle = LIME; g.fill(); g.lineWidth = 6; g.strokeStyle = NAVY; g.stroke();
+        g.fillStyle = NAVY; g.fillText(chips[j], x + cw[j] / 2, y + 53);
+        x += cw[j] + 20;
+      }
+    });
+
+    const foot = 'Take the quiz at kristinestefanija.com/quiz';
+    fit('700', 36, 'Poppins', foot, 860);
+    const fw = g.measureText(foot).width + 64;
+    g.beginPath(); g.roundRect((W - fw) / 2, 1580, fw, 84, 42); g.fillStyle = NAVY; g.fill();
+    g.fillStyle = LIME; g.fillText(foot, W / 2, 1635);
+
+    const blob = await new Promise((ok, no) => cv.toBlob((b) => (b ? ok(b) : no(new Error('toBlob failed'))), 'image/jpeg', 0.92));
+    return new File([blob], `my-green-lady-${name.toLowerCase()}.jpg`, { type: 'image/jpeg' });
+  }
+
   function render({ traits, lady, runnerUp }, C) {
     const L = LADIES[lady], p = C.paintings.find((x) => x.id === lady);
     const name = p.title.split(' ')[0], other = C.paintings.find((x) => x.id === runnerUp).title.split(' ')[0];
-    const pct = (x) => Math.round(50 + 50 * Math.abs(x));
-    const why = traits.map((x, t) => ({ x, t, right: x > 0 }))
-      .filter((o) => o.x !== 0 && o.right === (L.traits[o.t] === '1'))
-      .sort((a, b) => Math.abs(b.x) - Math.abs(a.x)).slice(0, 3)
-      .map((o) => `<strong>${pct(o.x)}% ${TRAITS[o.t][o.right ? 1 : 0]}</strong> (${TRAITS[o.t][o.right ? 3 : 2]})`);
+    const why = strongest(traits, L).map((o) => `<strong>${pct(o.x)}% ${TRAITS[o.t][o.right ? 1 : 0]}</strong> (${TRAITS[o.t][o.right ? 3 : 2]})`);
     const sheet = C.stickerSheets.find((s) => s.paintings.includes(lady));
     const picks = [[`original:${lady}`, 'Go all in'], [`print:${lady}:full`, 'The smart move'], [`print:${lady}:postcard`, 'Send her to a friend'],
       [`sticker:${sheet.id}`, 'Stick her everywhere'], ['tattoos', 'Wear her for a week']]
@@ -189,6 +263,13 @@
           <p class="res-note">Jugaad: making it work with whatever you’ve got.</p></div>
         <div class="res-card"><h2>Why ${name}?</h2>
           <p>${why.length ? `You’re ${list(why)}. Just like her.` : `You sat right on the fence for every question, and so does ${name}: she keeps her options open.`}</p></div>
+        <div class="res-card res-share">
+          <div class="share-frame"><img alt="Your result as an Instagram story picture" width="1080" height="1920" hidden></div>
+          <div class="share-text"><h2>Share it on your story</h2>
+            <p>${PHONE ? 'Tap the button, pick Instagram, then Story.' : 'Download the picture, send it to your phone and post it to your Instagram story.'}
+            Tag <strong>@kristinestefanija</strong> and add a link sticker to <strong>kristinestefanija.com/quiz</strong> so your friends can find their green lady too.</p></div>
+          <button class="btn btn-pink" type="button" data-share>${PHONE ? 'Share to your story' : 'Download for your story'}</button>
+        </div>
         <div class="res-card"><h2>This is you</h2><p>${L.about}</p><p class="res-quote">“${L.quote}”</p></div>
         <div class="res-two">
           <div class="res-card"><h2>Superpowers</h2><ul class="stars">${L.powers.map((x) => `<li>${x}</li>`).join('')}</ul></div>
