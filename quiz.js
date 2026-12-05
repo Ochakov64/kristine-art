@@ -117,14 +117,18 @@
     return { traits: v, lady: ranked[0], runnerUp: ranked[1] };
   }
 
-  if (typeof module !== 'undefined' && module.exports) return void (module.exports = { TRAITS, QUESTIONS, LADIES, result });
+  const pct = (x) => Math.round(50 + 50 * Math.abs(x));
+  // "83% Globetrotter" for each trait; a dead-even trait reads as the lady's side
+  const readTraits = (traits, lady) => traits.map((x, t) => `${pct(x)}% ${TRAITS[t][x > 0 || (x === 0 && LADIES[lady].traits[t] === '1') ? 1 : 0]}`);
+
+  if (typeof module !== 'undefined' && module.exports) return void (module.exports = { TRAITS, QUESTIONS, LADIES, result, readTraits });
 
   // ---------------------------------------------------------------- page
   const $ = (s, el = document) => el.querySelector(s);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const money = (c) => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0 });
   const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]);
-  const pct = (x) => Math.round(50 + 50 * Math.abs(x));
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   // the user's (up to) 3 strongest traits that lean the same way as their lady's
   const strongest = (traits, L) => traits.map((x, t) => ({ x, t, right: x > 0 }))
     .filter((o) => o.x !== 0 && o.right === (L.traits[o.t] === '1'))
@@ -144,20 +148,25 @@
   const answered = () => QUESTIONS.filter((_, i) => form[`q${i}`].value !== '').length;
   form.addEventListener('change', (e) => {
     const q = e.target.closest('.q');
+    if (!q) return; // the name fields
     q.classList.add('done');
     const n = answered();
     bar.style.setProperty('--p', `${(n / QUESTIONS.length) * 100}%`);
     $('.progress-text').textContent = `${n} of ${QUESTIONS.length}`;
     form.querySelector('[type=submit]').disabled = n < QUESTIONS.length;
     const next = [...form.querySelectorAll('.q')].find((f) => !f.classList.contains('done'));
-    (next || form.querySelector('[type=submit]')).scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+    (next || $('.quiz-who')).scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
   });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const r = result(QUESTIONS.map((_, i) => Number(form[`q${i}`].value)));
+    const who = { name: $('#who-name').value.trim(), instagram: $('#who-ig').value.trim() };
+    // tell Kristine who took it (netlify/functions/quiz-taken.js); the result never waits for it
+    fetch('/.netlify/functions/quiz-taken', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...who, lady: r.lady, traits: r.traits }) }).catch(() => {});
     const C = await catalog;
-    out.innerHTML = render(r, C);
+    out.innerHTML = render(r, C, who.name);
     story = makeStory(r, C);
     story.then((f) => { const img = $('.share-frame img'); img.src = URL.createObjectURL(f); img.hidden = false; })
       .catch((err) => { console.error(err); $('.res-share').remove(); }); // no picture, no share card
@@ -168,7 +177,9 @@
   out.addEventListener('click', (e) => {
     if (e.target.closest('[data-share]')) shareStory();
     if (!e.target.closest('[data-retake]')) return;
+    const keep = [$('#who-name').value, $('#who-ig').value];
     form.reset();
+    [$('#who-name').value, $('#who-ig').value] = keep; // no need to type your name twice
     form.querySelectorAll('.q').forEach((q) => q.classList.remove('done'));
     form.querySelector('[type=submit]').disabled = true;
     bar.style.setProperty('--p', '0%'); $('.progress-text').textContent = `0 of ${QUESTIONS.length}`;
@@ -242,7 +253,7 @@
     return new File([blob], `my-green-lady-${name.toLowerCase()}.jpg`, { type: 'image/jpeg' });
   }
 
-  function render({ traits, lady, runnerUp }, C) {
+  function render({ traits, lady, runnerUp }, C, who) {
     const L = LADIES[lady], p = C.paintings.find((x) => x.id === lady);
     const name = p.title.split(' ')[0], other = C.paintings.find((x) => x.id === runnerUp).title.split(' ')[0];
     const why = strongest(traits, L).map((o) => `<strong>${pct(o.x)}% ${TRAITS[o.t][o.right ? 1 : 0]}</strong> (${TRAITS[o.t][o.right ? 3 : 2]})`);
@@ -253,11 +264,11 @@
     const c = p.colors;
     return `<section class="res-hero" style="--frame:${c.frame}">
         <img class="res-sticker" src="/img/p${lady}-sticker.webp" alt="${p.title}" width="499" height="700">
-        <div><p class="res-kicker">Your green lady is</p><h1>${name}</h1><p class="res-nick">${L.nick}</p><p class="res-tag">${L.tag}</p></div>
+        <div><p class="res-kicker">${who ? `${esc(who)}, your` : 'Your'} green lady is</p><h1>${name}</h1><p class="res-nick">${L.nick}</p><p class="res-tag">${L.tag}</p></div>
       </section>
       <div class="res-body" style="--frame:${c.frame};--fill:${c.fills[2]}">
         <div class="res-card"><h2>Your traits</h2>
-          ${traits.map((x, t) => `<div class="trait"><p class="trait-read">${pct(x)}% ${TRAITS[t][x > 0 || (x === 0 && L.traits[t] === '1') ? 1 : 0]}</p>
+          ${traits.map((x, t) => `<div class="trait"><p class="trait-read">${readTraits(traits, lady)[t]}</p>
             <div class="trait-track" aria-hidden="true"><span style="left:${50 + 50 * x}%"></span></div>
             <p class="trait-ends"><span>${TRAITS[t][0]}</span><span>${TRAITS[t][1]}</span></p></div>`).join('')}
           <p class="res-note">Jugaad: making it work with whatever you’ve got.</p></div>
